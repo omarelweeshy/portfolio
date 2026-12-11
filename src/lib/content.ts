@@ -171,7 +171,7 @@ export const experience = [
     company: "Egyptian Food Bank",
     role: "Digital Applications, BI & AI Specialist",
     period: "2026 – Now",
-    note: "Predictive donation forecasting, ML pipelines, Power Automate workflows and executive BI dashboards.",
+    note: "Donation forecasting, ML pipelines, internal web apps and dashboards for staff, and Power Automate workflows.",
   },
 ];
 
