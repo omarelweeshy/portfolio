@@ -17,7 +17,7 @@ export default function About() {
             </p>
             <p data-reveal>
               On my own I build products end to end: retries, approvals, audit trails and honest labels for what is mocked.
-              Next on my list is threat intelligence, applying the same evidence-first thinking to security.
+              I&apos;m looking for AI and machine learning work, full-time or freelance.
             </p>
           </div>
           <Magnetic>
