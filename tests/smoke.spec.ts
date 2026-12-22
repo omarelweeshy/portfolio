@@ -99,6 +99,13 @@ test("BOUNTY concept site and its car model are served at /bounty", async ({ req
   expect(model.status()).toBe(200);
 });
 
+test("Hourmark app and its script are served at /hourmark", async ({ request }) => {
+  const res = await request.get("/hourmark");
+  expect(res.status()).toBe(200);
+  expect(await res.text()).toContain("<title>Hourmark");
+  expect((await request.get("/hourmark/app.js")).status()).toBe(200);
+});
+
 test("unknown routes return 404", async ({ request }) => {
   const res = await request.get("/this-page-does-not-exist");
   expect(res.status()).toBe(404);

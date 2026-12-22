@@ -125,6 +125,19 @@ export const projects: Project[] = [
     demo: "https://omarelweeshy.vercel.app/bounty",
   },
   {
+    slug: "hourmark",
+    name: "Hourmark",
+    year: "2026",
+    category: "Productivity / Web app",
+    summary:
+      "Time tracking and invoicing for one person, with no account and no server. Track with a timer or by hand, watch budgets, and turn unbilled hours into an invoice that locks the time it charged for. Everything stays in your own browser.",
+    stack: ["JavaScript", "HTML / CSS", "Local storage", "Node test runner"],
+    status: "Live app, sample data",
+    visual: "image",
+    image: "/work/hourmark.jpg",
+    demo: "https://omarelweeshy.vercel.app/hourmark",
+  },
+  {
     slug: "forecast",
     name: "Donation Forecast",
     year: "2026",

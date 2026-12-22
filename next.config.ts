@@ -5,8 +5,8 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
   },
-  // Sirab, SYNC and BOUNTY are separate static sites (D:/Projects/sirab-expeditions, sync-escape and
-  // bounty-garage, `npm run build:portfolio` in each) served from public/sirab, public/sync and public/bounty.
+  // Sirab, SYNC, BOUNTY and Hourmark are separate static sites (D:/Projects/sirab-expeditions, sync-escape,
+  // bounty-garage and "Ai Factory/sites/hourmark", `npm run build:portfolio` in each) served from public/<name>.
   // /sirab/<name> and /sync/<name> are per-prospect links to the same page, so Web Analytics shows which
   // prospect's link was opened. Real files under public/ are served first, so these never shadow assets.
   async rewrites() {
@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
       { source: "/sync", destination: "/sync/index.html" },
       { source: "/sync/:ref", destination: "/sync/index.html" },
       { source: "/bounty", destination: "/bounty/index.html" },
+      { source: "/hourmark", destination: "/hourmark/index.html" },
     ];
   },
   // Concept demos for prospects (public/demos) are unlisted: keep them out of search.
