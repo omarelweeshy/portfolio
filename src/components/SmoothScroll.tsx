@@ -10,6 +10,7 @@ export default function SmoothScroll() {
   const current = useRef(pathname);
   const saved = useRef(new Map<string, number>());
   const popped = useRef(false);
+  const target = useRef<number | null>(null);
   const first = useRef(true);
 
   useEffect(() => {
@@ -18,7 +19,8 @@ export default function SmoothScroll() {
       popped.current = true;
     };
     const onScroll = () => saved.current.set(current.current, window.scrollY);
-    window.addEventListener("popstate", onPop);
+    // Capture: on Back, React can switch the page before ordinary popstate listeners run.
+    window.addEventListener("popstate", onPop, true);
     window.addEventListener("scroll", onScroll, { passive: true });
     let stop = () => {};
     if (!prefersReducedMotion()) {
@@ -35,14 +37,17 @@ export default function SmoothScroll() {
       };
     }
     return () => {
-      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("popstate", onPop, true);
       window.removeEventListener("scroll", onScroll);
       stop();
     };
   }, []);
 
-  // Runs before the browser reports the new page's first scroll, so it is not saved under the old page.
+  // Decided at the moment the page switches: a late scroll event from the page being left must not
+  // be saved as this page's position, nor the other way round.
   useLayoutEffect(() => {
+    target.current = popped.current ? (saved.current.get(pathname) ?? 0) : null;
+    popped.current = false;
     current.current = pathname;
   }, [pathname]);
 
@@ -51,9 +56,8 @@ export default function SmoothScroll() {
     first.current = false;
     // Someone who lands on a project first should not get the opening titles on the way home.
     if (pathname !== "/") markIntroDone();
-    const back = popped.current;
-    popped.current = false;
-    const y = back ? (saved.current.get(pathname) ?? 0) : 0;
+    const back = target.current !== null;
+    const y = target.current ?? 0;
     const hash = window.location.hash;
     let frame = 0;
     // Two frames: pinned sections must add their height before a position on the page means anything.
