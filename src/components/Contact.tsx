@@ -5,7 +5,7 @@ import { profile } from "@/lib/content";
 import { ScrollTrigger, scrollToTarget } from "@/lib/motion";
 import LocalTime from "./LocalTime";
 import Magnetic from "./Magnetic";
-import { Roll } from "./Header";
+import Roll from "./Roll";
 
 export default function Contact() {
   const [copied, setCopied] = useState(false);

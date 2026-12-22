@@ -1,62 +1,53 @@
 "use client";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
-import { gsap, getLenis, markIntroDone, prefersReducedMotion } from "@/lib/motion";
+import { gsap, getLenis, introSeen, isIntroDone, markIntroDone, prefersReducedMotion } from "@/lib/motion";
 
 const words = ["Automation", "Prediction", "Retrieval", "Judgment"];
 
+/** Opening titles. Once per tab: coming back to the home page goes straight in. */
 export default function Preloader() {
   const root = useRef<HTMLDivElement>(null);
-  const count = useRef<HTMLSpanElement>(null);
+  const [gone, setGone] = useState(isIntroDone);
 
   useGSAP(
     () => {
-      const el = root.current!;
+      const el = root.current;
+      if (!el) return;
       const done = () => {
         document.documentElement.classList.remove("is-loading");
         getLenis()?.start();
-        el.style.display = "none";
+        setGone(true);
       };
-      if (prefersReducedMotion()) {
+      if (prefersReducedMotion() || introSeen() || window.location.hash) {
         markIntroDone();
         done();
         return;
       }
 
-      history.scrollRestoration = "manual";
       window.scrollTo(0, 0);
       document.documentElement.classList.add("is-loading");
       getLenis()?.stop();
 
-      const counter = { v: 0 };
-      const tl = gsap.timeline({ onComplete: done });
-      tl.to(counter, {
-        v: 100,
-        duration: 1.7,
-        ease: "power3.inOut",
-        onUpdate: () => {
-          if (count.current) count.current.textContent = String(Math.round(counter.v)).padStart(3, "0");
-        },
-      })
-        .to(".preloader-bar i", { scaleX: 1, duration: 1.7, ease: "power3.inOut" }, 0)
-        .to(
-          ".preloader-word",
-          { yPercent: (-100 / words.length) * (words.length - 1), duration: 1.5, ease: "steps(" + (words.length - 1) + ")" },
-          0.1,
-        )
-        .to(".preloader-inner", { yPercent: -30, autoAlpha: 0, duration: 0.7, ease: "power3.in" }, "+=0.1")
-        .add(markIntroDone, "-=0.15")
-        .to(el, { clipPath: "inset(0 0 100% 0)", duration: 1.1, ease: "expo.inOut" }, "-=0.2");
+      gsap
+        .timeline({ onComplete: done })
+        .to(".preloader-bar i", { scaleX: 1, duration: 1.15, ease: "power3.inOut" }, 0)
+        .to(".preloader-word", { yPercent: (-100 / words.length) * (words.length - 1), duration: 1.05, ease: `steps(${words.length - 1})` }, 0.05)
+        .to(".preloader-inner", { yPercent: -30, autoAlpha: 0, duration: 0.45, ease: "power3.in" })
+        .add(markIntroDone, "-=0.1")
+        .to(el, { clipPath: "inset(0 0 100% 0)", duration: 0.95, ease: "expo.inOut" }, "-=0.15");
+      return () => document.documentElement.classList.remove("is-loading");
     },
     { scope: root },
   );
 
+  if (gone) return null;
   return (
     <div className="preloader" ref={root} aria-hidden="true">
       <div className="preloader-inner">
         <div className="preloader-top">
           <span>Omar Ashraf</span>
-          <span>Portfolio ©{new Date().getFullYear()}</span>
+          <span>Cairo</span>
         </div>
         <div className="preloader-words">
           <div className="preloader-word">
@@ -65,13 +56,8 @@ export default function Preloader() {
             ))}
           </div>
         </div>
-        <div className="preloader-bottom">
-          <div className="preloader-bar">
-            <i />
-          </div>
-          <span className="preloader-count" ref={count}>
-            000
-          </span>
+        <div className="preloader-bar">
+          <i />
         </div>
       </div>
     </div>

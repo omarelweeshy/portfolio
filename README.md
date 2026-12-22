@@ -2,20 +2,28 @@
 
 Live: https://omarelweeshy.vercel.app
 
-A single-page, motion-led portfolio built with Next.js 16, React 19, GSAP (ScrollTrigger, SplitText) and Lenis.
+A motion-led portfolio built with Next.js 16, React 19, GSAP (ScrollTrigger, SplitText) and Lenis. Every page is prerendered.
 
-## What is on the page
+## Pages
 
-- Preloader with counter and curtain reveal, then a split-character hero intro.
-- WebGL hero: a domain-warped noise field drawn as contour lines that glow around the pointer (raw WebGL, no 3D library). It pauses offscreen and falls back to a CSS gradient without WebGL.
-- Scroll-scrubbed intro statement, a pinned horizontal project gallery on desktop (vertical on mobile), a velocity-reactive marquee, a page-wide light theme for the services section, and a footer revealed from under the page.
-- Custom cursor with contextual labels, magnetic buttons and text-roll hovers on fine pointers only.
+- `/`: hero, statement, a pinned sideways gallery of featured projects (stacked on phones), services, about and contact.
+- `/work`: every project in one list, with filters and a picture that follows the pointer.
+- `/work/<slug>`: one page per project: the problem, how it works, real numbers, screens, and what is real and what is not.
+- `/sirab`, `/sync`, `/bounty`, `/hourmark`: separate apps built from their own repos into `public/`.
+- Unknown addresses get an "Off the map" page.
 
-## Accessibility and performance
+## How the motion works
 
-- `prefers-reduced-motion` disables the preloader, smooth scrolling, pinning and scrubbed animations, and renders the shader as a still frame.
-- Skip link, visible focus styles, keyboard-reachable service rows and an Escape-closable mobile menu.
-- Fonts are self-hosted through `next/font`. The page is statically prerendered.
+- **Between pages:** React `<ViewTransition>`. Links carry a type (`nav-forward`, `nav-back`, `nav-morph`, set by `TLink`), and `src/app/styles/chrome.css` decides what each one looks like. `nav-morph` carries the project's picture into its page.
+- **On the page:** GSAP scroll effects live in the component they belong to; shared reveals use `data-split` and `data-reveal`.
+- **Background:** `ShaderField` draws contour lines in raw WebGL, in the project's colour. The shader compiles after the page settles, pauses offscreen, lowers its resolution on slow graphics chips, and falls back to a gradient.
+- **Clips** are short silent recordings of the running projects. They play only while on screen, and never when the visitor asked to save data.
+
+## Accessibility
+
+- `prefers-reduced-motion` turns off the opening titles, smooth scrolling, pinning, scroll effects, clips and page transitions. "Pause motion" in the menu does the same for clips and the background, for anyone.
+- The menu opens with a button or the M key, keeps focus inside, and closes with Escape. Left and right arrows move between projects.
+- Checked with axe on every page at laptop and phone size, and with Lighthouse in CI.
 
 ## Local preview
 
@@ -26,22 +34,26 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Validation
+## Checks
 
 ```powershell
 npm run lint
+npm run typecheck
 npm run build
+npm run test:e2e
 ```
+
+CI runs the same steps, plus Lighthouse budgets. Set `BASE_URL` to run the browser tests against a deployed site.
 
 ## Editing
 
-- `src/lib/content.ts`: all copy, projects, services, experience and links.
-- `public/work/`: project screenshots (captured from the live public demos).
-- `src/app/globals.css`: design tokens and layout.
-- `src/components/`: one file per section; shared GSAP setup in `src/lib/motion.ts`.
+- `src/lib/content.ts`: all copy, projects and links. A new project there gets its page, menu entry, sitemap entry and share image by itself.
+- `public/work/`: screenshots (`<slug>-1.jpg`, phone `<slug>-m.jpg`) and clips (`<slug>.mp4`), taken from the running projects.
+- `src/app/globals.css` and `src/app/styles/`: tokens, then header and transitions, work, and project pages.
+- `src/lib/motion.ts`: shared GSAP setup, scrolling, the intro and the motion switch.
 
-Project cards for Donation Forecast and the dermatology research are labelled illustrations, not screenshots. Live demo links go to the projects' public Vercel demos, which use fictional or recorded data.
+Two projects use a drawing instead of a screenshot. Those are always labelled "Illustration".
 
 ## Deployment
 
-Vercel deploys automatically from `main` on GitHub.
+Vercel deploys from `main`.

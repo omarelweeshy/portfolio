@@ -1,12 +1,17 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { profile, projects } from "../src/lib/content";
+
+function watchErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("console", (msg) => msg.type() === "error" && errors.push(msg.text()));
+  page.on("pageerror", (err) => errors.push(err.message));
+  return errors;
+}
+const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 test.describe("home page", () => {
   test("renders every section without console errors", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("console", (msg) => msg.type() === "error" && errors.push(msg.text()));
-    page.on("pageerror", (err) => errors.push(err.message));
-
+    const errors = watchErrors(page);
     const res = await page.goto("/");
     expect(res?.status()).toBe(200);
     await expect(page).toHaveTitle(/Omar Ashraf/);
@@ -17,24 +22,17 @@ test.describe("home page", () => {
     expect(errors).toEqual([]);
   });
 
-  test("lists every project with its demo and source links", async ({ page }) => {
+  test("shows the featured projects, each linking to its own page", async ({ page }) => {
     await page.goto("/");
-    for (const p of projects) {
+    for (const p of projects.filter((p) => p.featured)) {
       const card = page.locator(`article.project-${p.slug}`);
       await expect(card.getByRole("heading", { name: p.name })).toBeAttached();
-      // Every card links somewhere; private repos have no source link rather than a dead one.
-      expect(p.repo ?? p.demo).toBeTruthy();
-      if (p.repo) await expect(card.locator(`a[href="${p.repo}"]`).first()).toBeAttached();
-      else await expect(card.getByText("Source ↗")).toHaveCount(0);
-      if (p.demo) await expect(card.locator(`a[href="${p.demo}"]`).first()).toBeAttached();
+      await expect(card.locator(`a[href="/work/${p.slug}"]`).first()).toBeAttached();
+      await expect(card).toContainText(p.status);
+      if (p.demo) await expect(card.locator(`a[href="${p.demo}"]`)).toBeAttached();
+      await expect(card.locator(".art-tag")).toHaveCount(p.visual === "image" ? 0 : 1);
     }
-  });
-
-  test("labels generated art as illustration", async ({ page }) => {
-    await page.goto("/");
-    for (const p of projects.filter((p) => p.visual !== "image")) {
-      await expect(page.locator(`article.project-${p.slug} .art-tag`)).toHaveText("Illustration");
-    }
+    await expect(page.locator('.work-outro[href="/work"]')).toBeAttached();
   });
 
   test("exposes contact details", async ({ page }) => {
@@ -44,8 +42,7 @@ test.describe("home page", () => {
 
   test("has no horizontal page scroll", async ({ page }) => {
     await page.goto("/");
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow).toBeLessThanOrEqual(1);
+    expect(await sideways(page)).toBeLessThanOrEqual(1);
   });
 
   test("skip link moves focus to main content", async ({ page }) => {
@@ -53,6 +50,134 @@ test.describe("home page", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   });
+});
+
+test.describe("project pages", () => {
+  for (const p of projects) {
+    test(`${p.slug} says what it is, what is real and what is not`, async ({ page }) => {
+      const errors = watchErrors(page);
+      const res = await page.goto(`/work/${p.slug}`);
+      expect(res?.status()).toBe(200);
+      await expect(page).toHaveTitle(`${p.name} | Omar Ashraf`);
+      await expect(page.getByRole("heading", { level: 1, name: p.name })).toBeAttached();
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/work/${p.slug}$`));
+      for (const line of [...p.study.real, ...p.study.limits]) await expect(page.getByText(line)).toBeAttached();
+      if (p.demo) await expect(page.locator(`.case-hero a[href="${p.demo}"]`)).toBeAttached();
+      // Private repos have no source link rather than a dead one.
+      if (p.repo) await expect(page.locator(`.case-hero a[href="${p.repo}"]`)).toBeAttached();
+      else await expect(page.getByText("Read the code")).toHaveCount(0);
+      await expect(page.locator(".case-media .art-tag")).toHaveCount(p.visual === "image" ? 0 : 1);
+      expect(await sideways(page)).toBeLessThanOrEqual(1);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("every picture and clip exists", async ({ request }) => {
+    const files = projects.flatMap((p) => [p.image, p.video, ...p.study.shots.map((s) => s.src)]).filter((f) => f !== undefined);
+    for (const f of files) expect((await request.head(f)).status(), f).toBe(200);
+    for (const p of projects) expect((await request.get(`/work/${p.slug}/opengraph-image`)).headers()["content-type"]).toBe("image/png");
+  });
+
+  test("arrow keys walk through the projects", async ({ page }) => {
+    await page.goto(`/work/${projects[0].slug}`);
+    await expect(page.locator("html")).not.toHaveClass(/is-loading/);
+    await page.waitForLoadState("networkidle");
+    await page.keyboard.press("ArrowRight");
+    await expect(page).toHaveURL(new RegExp(`/work/${projects[1].slug}$`));
+    await expect(page.getByRole("heading", { level: 1, name: projects[1].name })).toBeAttached();
+    await page.keyboard.press("ArrowLeft");
+    await expect(page).toHaveURL(new RegExp(`/work/${projects[0].slug}$`));
+  });
+
+  test("the next project opens at its top", async ({ page }) => {
+    await page.goto(`/work/${projects[0].slug}`);
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.locator(".case-next-link").dispatchEvent("click");
+    await expect(page).toHaveURL(new RegExp(`/work/${projects[1].slug}$`));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(2);
+  });
+});
+
+test.describe("work index", () => {
+  test("lists all projects and filters them", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("/work");
+    await expect(page.locator(".index-list li")).toHaveCount(projects.length);
+    const threeD = projects.filter((p) => p.kinds.includes("3d")).length;
+    await page.getByRole("button", { name: /3D and motion/ }).click();
+    await expect(page.locator(".index-list li")).toHaveCount(threeD);
+    await expect(page.getByRole("status")).toHaveText(`${threeD} projects shown`);
+    await page.getByRole("button", { name: /Everything/ }).click();
+    await expect(page.locator(".index-list li")).toHaveCount(projects.length);
+    expect(await sideways(page)).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  });
+
+  test("Back returns to the place you left", async ({ page }) => {
+    await page.goto("/work");
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => window.scrollTo(0, 700));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(600);
+    await page.locator(".index-row").nth(4).dispatchEvent("click");
+    await expect(page).toHaveURL(new RegExp(`/work/${projects[4].slug}$`));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(2);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/work$/);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(600);
+  });
+});
+
+test.describe("menu", () => {
+  test("opens, keeps focus inside, and closes with Escape", async ({ page }) => {
+    await page.goto("/work");
+    await page.waitForLoadState("networkidle");
+    const toggle = page.locator(".menu-toggle");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const menu = page.locator("#site-menu");
+    await expect(menu).toBeVisible();
+    for (const p of projects) await expect(menu.locator(`a[href="/work/${p.slug}"]`)).toBeVisible();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Shift+Tab");
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest("#site-menu, .menu-toggle")))).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(menu).toBeHidden();
+    await expect(toggle).toBeFocused();
+  });
+
+  test("goes to a project, and to a home section from another page", async ({ page }) => {
+    await page.goto("/work");
+    await page.waitForLoadState("networkidle");
+    await page.locator(".menu-toggle").click();
+    await page.locator('#site-menu a[href="/work/sirab"]').click();
+    await expect(page).toHaveURL(/\/work\/sirab$/);
+    await expect(page.locator("#site-menu")).toBeHidden();
+    await page.locator(".menu-toggle").click();
+    await page.locator('#site-menu a[href="/#services"]').click();
+    await expect(page.locator("#services")).toBeAttached();
+    await expect(page.locator("#site-menu")).toBeHidden();
+    await expect.poll(() => page.evaluate(() => Math.abs(document.querySelector("#services")!.getBoundingClientRect().top)), { timeout: 10_000 }).toBeLessThan(120);
+  });
+
+  test("motion can be paused and stays paused", async ({ page }) => {
+    await page.goto("/work/docintel");
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => localStorage.setItem("motion", "off"));
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await page.locator(".case-media").scrollIntoViewIfNeeded();
+    expect(await page.locator(".case-media video").evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    await page.locator(".menu-toggle").click();
+    await expect(page.locator(".motion-toggle")).toHaveText("Play motion");
+  });
+});
+
+test("sitemap lists every page", async ({ request }) => {
+  const xml = await (await request.get("/sitemap.xml")).text();
+  for (const p of projects) expect(xml).toContain(`/work/${p.slug}</loc>`);
+  expect(await (await request.get("/robots.txt")).text()).toContain("sitemap.xml");
 });
 
 test("unlisted concept demos are kept out of search", async ({ request }) => {
@@ -107,6 +232,9 @@ test("Hourmark app and its script are served at /hourmark", async ({ request }) 
 });
 
 test("unknown routes return 404", async ({ request }) => {
-  const res = await request.get("/this-page-does-not-exist");
-  expect(res.status()).toBe(404);
+  for (const path of ["/this-page-does-not-exist", "/work/no-such-project"]) {
+    const res = await request.get(path);
+    expect(res.status(), path).toBe(404);
+    expect(await res.text()).toContain("Off the");
+  }
 });

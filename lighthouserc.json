@@ -3,8 +3,8 @@
     "collect": {
       "startServerCommand": "npm run start -- --hostname 127.0.0.1 --port 4520",
       "startServerReadyPattern": "Ready",
-      "url": ["http://127.0.0.1:4520/"],
-      "numberOfRuns": 3,
+      "url": ["http://127.0.0.1:4520/", "http://127.0.0.1:4520/work", "http://127.0.0.1:4520/work/docintel"],
+      "numberOfRuns": 2,
       "settings": {
         "preset": "desktop",
         "chromeFlags": "--no-sandbox"

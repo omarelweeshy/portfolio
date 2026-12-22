@@ -1,11 +1,18 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { gsap } from "@/lib/motion";
 
 // Decorative follower for fine pointers. Elements with data-cursor="Label" grow it and show the label.
 export default function Cursor() {
   const dot = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLSpanElement>(null);
+  const pathname = usePathname();
+
+  // The thing under the pointer is gone after a page change, so its label goes too.
+  useEffect(() => {
+    dot.current?.classList.remove("is-label", "is-link");
+  }, [pathname]);
 
   useEffect(() => {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;

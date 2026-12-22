@@ -14,7 +14,7 @@ export default function Statement() {
       const split = SplitText.create(root.current!.querySelector(".statement-words"), { type: "words", aria: "none" });
       gsap.fromTo(
         split.words,
-        { opacity: 0.14 },
+        { opacity: 0.4 },
         {
           opacity: 1,
           stagger: 0.1,

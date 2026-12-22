@@ -1,0 +1,427 @@
+/* Header, menu and the moves between pages. */
+
+/* ─── Header ─────────────────────────────────────────────────────────── */
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 120;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 14px var(--gutter);
+  color: #fff;
+  mix-blend-mode: difference;
+  font-size: 15px;
+  view-transition-name: site-header;
+}
+.header.is-on-accent,
+.header-on-accent .header {
+  mix-blend-mode: normal;
+  color: var(--ink);
+}
+.header-mark {
+  justify-self: start;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.header-mark sup {
+  font-size: 12px;
+  margin-left: 2px;
+}
+.header-time {
+  font-family: var(--mono);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+.header-time {
+  transition: opacity 0.4s;
+}
+.header.is-condensed .header-time {
+  opacity: 0;
+}
+.header-time time {
+  margin-left: 6px;
+}
+.header-right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.6vw, 40px);
+}
+.header-nav {
+  display: flex;
+  gap: clamp(16px, 2.2vw, 32px);
+  transition:
+    transform 0.6s var(--ease),
+    opacity 0.3s,
+    visibility 0.6s;
+}
+.header-nav a[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.header.is-condensed .header-nav {
+  transform: translateX(24px);
+  opacity: 0;
+  visibility: hidden;
+}
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-weight: 500;
+}
+.menu-toggle > i {
+  position: relative;
+  width: 26px;
+  height: 9px;
+}
+.menu-toggle > i::before,
+.menu-toggle > i::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 0.6s var(--ease);
+}
+.menu-toggle > i::after {
+  top: 7.5px;
+  transform: scaleX(0.6);
+  transform-origin: right;
+}
+.menu-toggle:hover > i::after {
+  transform: none;
+}
+.menu-toggle[aria-expanded="true"] > i::before {
+  transform: translateY(3.75px) rotate(45deg);
+}
+.menu-toggle[aria-expanded="true"] > i::after {
+  transform: translateY(-3.75px) rotate(-45deg);
+  transform-origin: center;
+}
+
+/* ─── Menu ───────────────────────────────────────────────────────────── */
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--accent);
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  grid-template-rows: 1fr auto;
+  column-gap: var(--gutter);
+  padding: 96px var(--gutter) var(--gutter);
+  view-transition-name: site-menu;
+}
+.menu :focus-visible {
+  outline-color: var(--ink);
+}
+.menu-main {
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.menu-main a {
+  overflow: hidden;
+  font-size: min(9.4vw, 14.5svh);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+  padding-right: 0.08em;
+}
+.menu-link {
+  display: block;
+  transition: translate 0.6s var(--ease);
+}
+.menu-main a:hover .menu-link,
+.menu-main a:focus-visible .menu-link {
+  translate: 0.14em 0;
+}
+.menu-main:hover a:not(:hover) {
+  opacity: 0.45;
+}
+.menu-main a {
+  transition: opacity 0.4s;
+}
+.menu-projects {
+  align-self: end;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto;
+  column-gap: var(--gutter);
+  align-items: end;
+}
+.menu-preview {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--ink);
+}
+.menu-preview > * {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  object-position: top left;
+  opacity: 0;
+  scale: 1.08;
+  transition:
+    opacity 0.5s,
+    scale 0.9s var(--ease);
+}
+.menu-preview > .is-on {
+  opacity: 1;
+  scale: 1;
+}
+.menu-swatch {
+  display: grid;
+  place-items: end start;
+  padding: 16px;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.menu-tagline {
+  grid-column: 1;
+  min-height: 4.2em;
+  padding-top: 14px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.menu-projects ul {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  border-top: 1px solid rgba(12, 12, 11, 0.3);
+}
+.menu-project a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: min(1.15svh, 11px) 0;
+  border-bottom: 1px solid rgba(12, 12, 11, 0.3);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.menu-project :is(span, small) {
+  white-space: nowrap;
+}
+.menu-project span {
+  transition: translate 0.5s var(--ease);
+}
+.menu-project a:hover span,
+.menu-project a:focus-visible span {
+  translate: 10px 0;
+}
+.menu-project a[aria-current] {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 21px;
+  line-height: 1.29;
+}
+.menu-project small {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-align: right;
+}
+.menu-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 32px;
+  margin-top: clamp(24px, 4svh, 48px);
+  font-size: 15px;
+}
+.menu-foot a,
+.motion-toggle {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 1100px) {
+  .menu-projects {
+    grid-template-columns: 1fr;
+  }
+  .menu-preview,
+  .menu-tagline {
+    display: none;
+  }
+  .menu-projects ul {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+@media (max-width: 860px) {
+  .header {
+    grid-template-columns: 1fr auto;
+  }
+  .header-nav,
+  .header-time {
+    display: none;
+  }
+  .header-mark {
+    padding: 11px 0;
+  }
+  .menu {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    align-content: start;
+    padding-top: 84px;
+  }
+  .menu-main a {
+    font-size: clamp(50px, 15.5vw, 92px);
+  }
+  .menu-projects {
+    margin-top: 36px;
+  }
+  .menu-project a {
+    padding: 11px 0;
+  }
+  .menu-key {
+    display: none;
+  }
+}
+
+/* ─── Moves between pages ────────────────────────────────────────────── */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(site-header) {
+  z-index: 60;
+}
+::view-transition-group(site-menu) {
+  z-index: 50;
+}
+::view-transition-old(site-header),
+::view-transition-old(site-menu) {
+  display: none;
+}
+::view-transition-new(site-header),
+::view-transition-new(site-menu) {
+  animation: none;
+}
+
+/* Forward: the next page is drawn up over the last one. Pages are taller than the screen,
+   so the moving edge is measured in screens, not in percent. */
+::view-transition-group(.page-in),
+::view-transition-group(.page-out),
+::view-transition-group(.page-in-back),
+::view-transition-group(.page-out-back) {
+  animation: none;
+}
+::view-transition-group(.page-in),
+::view-transition-group(.page-in-back) {
+  z-index: 10;
+}
+::view-transition-new(.page-in) {
+  animation: wipe-up 0.95s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+::view-transition-old(.page-out) {
+  animation: sink-up 0.95s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+::view-transition-new(.page-in-back) {
+  animation: wipe-down 0.95s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+::view-transition-old(.page-out-back) {
+  animation: sink-down 0.95s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+@keyframes wipe-up {
+  from {
+    clip-path: inset(100vh 0 0 0);
+    translate: 0 14vh;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes wipe-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 -14vh;
+  }
+  99.9% {
+    clip-path: inset(0 0 calc(100% - 100vh) 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes sink-up {
+  to {
+    translate: 0 -22vh;
+    filter: brightness(0.35);
+  }
+}
+@keyframes sink-down {
+  to {
+    translate: 0 22vh;
+    filter: brightness(0.35);
+  }
+}
+
+/* Opening a project: the picture travels, everything around it steps back. */
+::view-transition-old(.page-out-soft) {
+  animation: fade-out 0.3s ease both;
+}
+::view-transition-new(.page-in-soft) {
+  animation: fade-in 0.5s 0.3s ease both;
+}
+::view-transition-group(.morph) {
+  z-index: 30;
+  overflow: clip;
+  animation-duration: 0.95s;
+  animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+}
+::view-transition-image-pair(.morph) {
+  isolation: auto;
+}
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  mix-blend-mode: normal;
+}
+::view-transition-old(.morph) {
+  animation: none;
+}
+::view-transition-new(.morph) {
+  animation: fade-in 0.45s 0.25s ease both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

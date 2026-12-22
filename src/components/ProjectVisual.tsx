@@ -1,56 +1,10 @@
+"use client";
 import Image from "next/image";
+import { useEffect, useRef } from "react";
 import type { Project } from "@/lib/content";
+import { motionStore } from "@/lib/motion";
 
-// Illustrative compositions for projects without a public UI to screenshot.
-function Documents() {
-  return (
-    <div className="art art-documents">
-      <div className="art-sheet art-sheet-back" />
-      <div className="art-sheet">
-        <span className="art-kicker">annual-report.pdf</span>
-        <div className="art-lines">
-          {Array.from({ length: 9 }, (_, i) => (
-            <i key={i} className={i === 4 ? "is-hit" : undefined} />
-          ))}
-        </div>
-      </div>
-      <div className="art-answer">
-        <span className="art-kicker">
-          <b /> Grounded answer
-        </span>
-        <p>Programme spend rose 18% year on year.</p>
-        <span className="art-cite">annual-report.pdf · p. 14 · ¶ 3</span>
-      </div>
-    </div>
-  );
-}
-
-function Forecast() {
-  const pts = [62, 58, 64, 55, 60, 50, 54, 44, 49, 40, 45, 34, 38, 28, 33, 24];
-  const line = pts.map((y, i) => `${(i / (pts.length - 1)) * 100},${y}`).join(" ");
-  const upper = pts.map((y, i) => `${(i / (pts.length - 1)) * 100},${y - 6 - i * 0.5}`);
-  const lower = pts.map((y, i) => `${(i / (pts.length - 1)) * 100},${y + 6 + i * 0.5}`).reverse();
-  return (
-    <div className="art art-forecast">
-      <div className="art-forecast-head">
-        <span className="art-kicker">Daily donations / forecast</span>
-        <b>t+30</b>
-      </div>
-      <svg viewBox="0 0 100 80" preserveAspectRatio="none">
-        {[20, 40, 60].map((y) => (
-          <line key={y} x1="0" x2="100" y1={y} y2={y} />
-        ))}
-        <polygon className="art-band" points={[...upper, ...lower].join(" ")} />
-        <polyline className="art-line" points={line} pathLength={1} />
-      </svg>
-      <div className="art-forecast-foot">
-        <span>XGBoost · adaptive</span>
-        <span>AR / EN</span>
-      </div>
-    </div>
-  );
-}
-
+// Drawn in code for projects without a public screen to photograph. Always labelled "Illustration".
 function Vision() {
   return (
     <div className="art art-vision">
@@ -69,18 +23,74 @@ function Vision() {
   );
 }
 
-export default function ProjectVisual({ project }: { project: Project }) {
-  if (project.visual === "image" && project.image)
-    return (
+// An invented conversation in the assistant's own style.
+function Receptionist() {
+  return (
+    <div className="art art-chat">
+      <div className="art-wave" aria-hidden="true">
+        {Array.from({ length: 48 }, (_, i) => (
+          <i key={i} style={{ "--h": `${22 + Math.round(Math.abs(Math.sin(i * 0.9) * Math.cos(i * 0.31)) * 78)}%`, "--d": `${(i % 9) * -0.17}s` } as React.CSSProperties} />
+        ))}
+      </div>
+      <div className="art-talk" dir="rtl" lang="ar">
+        <p className="is-caller">عايز أحجز appointment بكرة بعد العصر</p>
+        <p>تمام، بكرة فاضي ٤:٣٠ و ٥:١٥. أنهي أنسب لحضرتك؟</p>
+        <p className="is-caller">٥:١٥ كويس</p>
+        <p>اتحجز لحضرتك بكرة ٥:١٥.</p>
+      </div>
+    </div>
+  );
+}
+
+type Props = { project: Project; sizes?: string; priority?: boolean };
+
+/** A project's picture. If it has a clip, the clip fades in while the picture is on screen. */
+export default function ProjectVisual({ project, sizes = "(min-width: 1024px) 70vw, 100vw", priority }: Props) {
+  const video = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const el = video.current;
+    if (!el) return;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    let near = false;
+    const sync = () => {
+      if (near && motionStore.get() && !saveData) el.play().catch(() => {});
+      else el.pause();
+    };
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        near = entry.intersectionRatio > 0.35;
+        sync();
+      },
+      { threshold: [0, 0.35, 0.6] },
+    );
+    io.observe(el);
+    const off = motionStore.subscribe(sync);
+    const show = () => el.classList.add("is-playing");
+    el.addEventListener("playing", show);
+    return () => {
+      io.disconnect();
+      off();
+      el.removeEventListener("playing", show);
+    };
+  }, []);
+
+  if (project.visual === "receptionist") return <Receptionist />;
+  if (project.visual === "vision" || !project.image) return <Vision />;
+  return (
+    <>
       <Image
         src={project.image}
-        alt={`${project.name} interface`}
+        alt={`${project.name} on screen`}
         fill
-        sizes="(min-width: 1024px) 60vw, 100vw"
+        sizes={sizes}
+        preload={priority}
+        fetchPriority={priority ? "high" : undefined}
         className="project-img"
       />
-    );
-  if (project.visual === "documents") return <Documents />;
-  if (project.visual === "forecast") return <Forecast />;
-  return <Vision />;
+      {project.video && (
+        <video ref={video} className="project-video" src={project.video} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
+      )}
+    </>
+  );
 }

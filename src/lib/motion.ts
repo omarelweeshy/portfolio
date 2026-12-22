@@ -18,21 +18,36 @@ export const setLenis = (instance: Lenis | null) => {
 };
 export const getLenis = () => lenis;
 
-export function scrollToTarget(target: string | number) {
+export function scrollToTarget(target: string | number, immediate = false) {
   if (lenis) {
-    lenis.scrollTo(target, { duration: 1.6 });
+    lenis.scrollTo(target, immediate ? { immediate: true, force: true } : { duration: 1.6 });
     return;
   }
   if (typeof target === "number") window.scrollTo({ top: target });
   else document.querySelector(target)?.scrollIntoView();
 }
 
-// The preloader announces when the page is revealed so the hero can start.
+// The preloader plays once per tab. It announces when the page is revealed so the hero can start.
+const INTRO_KEY = "intro-seen";
 let introDone = false;
 const listeners = new Set<() => void>();
+export const isIntroDone = () => introDone;
+export function introSeen() {
+  if (introDone) return true;
+  try {
+    return sessionStorage.getItem(INTRO_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 export function markIntroDone() {
   if (introDone) return;
   introDone = true;
+  try {
+    sessionStorage.setItem(INTRO_KEY, "1");
+  } catch {
+    // Private mode without storage: the intro simply plays again on the next full load.
+  }
   listeners.forEach((fn) => fn());
   listeners.clear();
 }
@@ -42,5 +57,41 @@ export function onIntroDone(fn: () => void) {
     return () => {};
   }
   listeners.add(fn);
-  return () => listeners.delete(fn);
+  return () => {
+    listeners.delete(fn);
+  };
 }
+
+// Visitor switch for background motion (clips and the contour field), remembered in this browser.
+const MOTION_KEY = "motion";
+const motionListeners = new Set<() => void>();
+let motionOn: boolean | null = null;
+export const motionStore = {
+  get(): boolean {
+    if (motionOn === null) {
+      let saved: string | null = null;
+      try {
+        saved = localStorage.getItem(MOTION_KEY);
+      } catch {
+        // Storage blocked: fall back to the system preference.
+      }
+      motionOn = saved ? saved === "on" : !prefersReducedMotion();
+    }
+    return motionOn;
+  },
+  set(on: boolean) {
+    motionOn = on;
+    try {
+      localStorage.setItem(MOTION_KEY, on ? "on" : "off");
+    } catch {
+      // Not remembered, but still applied to this visit.
+    }
+    motionListeners.forEach((fn) => fn());
+  },
+  subscribe(fn: () => void) {
+    motionListeners.add(fn);
+    return () => {
+      motionListeners.delete(fn);
+    };
+  },
+};

@@ -2,10 +2,14 @@
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/motion";
-import { projects, profile } from "@/lib/content";
+import { projects } from "@/lib/content";
+import Morph from "./Morph";
 import ProjectVisual from "./ProjectVisual";
-import { Roll } from "./Header";
+import Roll from "./Roll";
+import TLink from "./TLink";
 
+const featured = projects.filter((p) => p.featured);
+const rest = projects.filter((p) => !p.featured);
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export default function Work() {
@@ -18,6 +22,8 @@ export default function Work() {
 
       mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
         const track = q(".work-track")[0] as HTMLElement;
+        const count = q(".work-count b")[0];
+        const cards = q(".project") as HTMLElement[];
         const distance = () => track.scrollWidth - window.innerWidth;
         const scroll = gsap.to(track, {
           x: () => -distance(),
@@ -35,28 +41,24 @@ export default function Work() {
           ease: "none",
           scrollTrigger: { trigger: root.current, start: "top top", end: () => "+=" + distance(), scrub: true },
         });
-        q(".project").forEach((card) => {
-          const frame = card.querySelector(".project-frame");
-          const inner = card.querySelector(".project-media");
+        cards.forEach((card, i) => {
+          const st = { trigger: card, containerAnimation: scroll };
           gsap.fromTo(
-            frame,
-            { clipPath: "inset(12% 12% 12% 12%)" },
-            {
-              clipPath: "inset(0% 0% 0% 0%)",
-              ease: "none",
-              scrollTrigger: { trigger: card, containerAnimation: scroll, start: "left right", end: "left 35%", scrub: true },
-            },
+            card.querySelector(".project-frame"),
+            { clipPath: "inset(14% 16% 14% 16% round 4px)" },
+            { clipPath: "inset(0% 0% 0% 0% round 4px)", ease: "none", scrollTrigger: { ...st, start: "left right", end: "left 35%", scrub: true } },
           );
           gsap.fromTo(
-            inner,
-            { xPercent: -6, scale: 1.15 },
-            {
-              xPercent: 6,
-              scale: 1.15,
-              ease: "none",
-              scrollTrigger: { trigger: card, containerAnimation: scroll, start: "left right", end: "right left", scrub: true },
-            },
+            card.querySelector(".project-media"),
+            { xPercent: -6, scale: 1.14 },
+            { xPercent: 6, scale: 1.14, ease: "none", scrollTrigger: { ...st, start: "left right", end: "right left", scrub: true } },
           );
+          gsap.fromTo(
+            card.querySelector("h3"),
+            { xPercent: 22 },
+            { xPercent: -4, ease: "none", scrollTrigger: { ...st, start: "left right", end: "right left", scrub: true } },
+          );
+          gsap.to({}, { scrollTrigger: { ...st, start: "left center", end: "right center", onToggle: (self) => self.isActive && (count.textContent = pad(i + 1)) } });
         });
       });
 
@@ -64,12 +66,8 @@ export default function Work() {
         q(".project-frame").forEach((frame) => {
           gsap.fromTo(
             frame,
-            { clipPath: "inset(10% 6% 10% 6%)" },
-            {
-              clipPath: "inset(0% 0% 0% 0%)",
-              ease: "none",
-              scrollTrigger: { trigger: frame, start: "top 95%", end: "top 45%", scrub: true },
-            },
+            { clipPath: "inset(10% 6% 10% 6% round 4px)" },
+            { clipPath: "inset(0% 0% 0% 0% round 4px)", ease: "none", scrollTrigger: { trigger: frame, start: "top 95%", end: "top 45%", scrub: true } },
           );
         });
       });
@@ -83,61 +81,45 @@ export default function Work() {
     <section className="work" id="work" ref={root} aria-labelledby="work-title">
       <div className="work-track">
         <div className="work-intro">
-          <span className="label">(Selected work)</span>
           <h2 id="work-title" className="display">
             Things
             <br />I <em>shipped</em>
-            <sup>{pad(projects.length)}</sup>
           </h2>
           <p>
-            Working systems, not mockups. Each one runs end to end, says plainly what is real and what is simulated, and has
-            source you can read.
+            Working systems, not mockups. Each one runs end to end and has a page that says plainly what is real, what is
+            simulated and what it cannot do yet.
           </p>
-          <span className="work-hint" aria-hidden="true">
-            Keep scrolling <i>→</i>
-          </span>
+          <TLink className="text-link" href="/work">
+            <Roll>{`See all ${projects.length} projects`}</Roll>
+          </TLink>
         </div>
 
-        {projects.map((p, i) => (
-          <article className={`project project-${p.slug}`} key={p.slug} aria-labelledby={`${p.slug}-title`}>
-            <a
-              className="project-frame"
-              href={p.demo ?? p.repo}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor={p.demo ? "Live demo" : "Source"}
-              aria-label={`${p.name}: open ${p.demo ? "live demo" : "source on GitHub"} (new tab)`}
-            >
-              <div className="project-media">
-                <ProjectVisual project={p} />
-              </div>
+        {featured.map((p) => (
+          <article className={`project project-${p.slug}`} key={p.slug} style={{ "--tone": p.tone } as React.CSSProperties} aria-labelledby={`${p.slug}-title`}>
+            <div className="project-frame">
+              {/* Same target as "How it works" below, so it is left out of the tab order. */}
+              <TLink href={`/work/${p.slug}`} move="morph" data-cursor="Open" aria-hidden="true" tabIndex={-1}>
+                <Morph slug={p.slug}>
+                  <div className="project-morph">
+                    <div className="project-media">
+                      <ProjectVisual project={p} />
+                    </div>
+                  </div>
+                </Morph>
+              </TLink>
               {p.visual !== "image" && <span className="art-tag">Illustration</span>}
               <span className="project-status">{p.status}</span>
-            </a>
+            </div>
             <div className="project-info">
-              <div className="project-row">
-                <span className="project-index">
-                  {pad(i + 1)} / {pad(projects.length)}
-                </span>
-                <span>{p.category}</span>
-                <span>{p.year}</span>
-              </div>
               <h3 id={`${p.slug}-title`}>{p.name}</h3>
-              <p>{p.summary}</p>
-              <ul className="project-stack" aria-label="Stack">
-                {p.stack.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ul>
+              <p>{p.tagline}</p>
               <div className="project-links">
+                <TLink href={`/work/${p.slug}`} move="morph" aria-label={`${p.name}: how it works`}>
+                  <Roll>How it works</Roll>
+                </TLink>
                 {p.demo && (
-                  <a href={p.demo} target="_blank" rel="noopener noreferrer">
-                    <Roll>Live demo ↗</Roll>
-                  </a>
-                )}
-                {p.repo && (
-                  <a href={p.repo} target="_blank" rel="noopener noreferrer">
-                    <Roll>Source ↗</Roll>
+                  <a href={p.demo} target="_blank" rel="noopener noreferrer" aria-label={`${p.name}: ${p.demoLabel ?? "live demo"} (new tab)`}>
+                    <Roll>{`${p.demoLabel ?? "Live demo"} ↗`}</Roll>
                   </a>
                 )}
               </div>
@@ -145,19 +127,26 @@ export default function Work() {
           </article>
         ))}
 
-        <div className="work-outro">
-          <a className="work-more" href={profile.github} target="_blank" rel="noopener noreferrer" data-cursor="GitHub">
-            <span className="label">(Archive)</span>
-            <span className="display">
-              More on
-              <br />
-              <em>GitHub</em> ↗
-            </span>
-          </a>
-        </div>
+        <TLink className="work-outro" href="/work" data-cursor="All work">
+          <span className="work-fan" aria-hidden="true">
+            {rest.map((p, i) => (
+              <span key={p.slug} style={{ "--i": i } as React.CSSProperties}>
+                <ProjectVisual project={{ ...p, video: undefined }} sizes="320px" />
+              </span>
+            ))}
+          </span>
+          <span className="display">
+            {rest.length} more <em>projects</em>
+          </span>
+        </TLink>
       </div>
       <div className="work-progress" aria-hidden="true">
-        <i />
+        <span className="work-count">
+          <b>01</b> / {pad(featured.length)}
+        </span>
+        <span className="work-bar">
+          <i />
+        </span>
       </div>
     </section>
   );
