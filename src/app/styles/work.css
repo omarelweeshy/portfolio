@@ -538,9 +538,10 @@
   }
   .index-list li {
     border: 0;
+    min-width: 0;
   }
   .index-row {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     row-gap: 10px;
     align-items: start;
     padding: 0;
@@ -549,7 +550,7 @@
     grid-column: 1 / -1;
   }
   .index-row h2 {
-    font-size: clamp(32px, 9vw, 52px);
+    font-size: clamp(32px, 9vw, 44px);
     color: var(--tone);
   }
   .index-tagline {
