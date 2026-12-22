@@ -86,8 +86,7 @@ export default function Work() {
             <br />I <em>shipped</em>
           </h2>
           <p>
-            Working systems, not mockups. Each one runs end to end and has a page that says plainly what is real, what is
-            simulated and what it cannot do yet.
+            Working projects. Each has a page on how it works and what it cannot do yet.
           </p>
           <TLink className="text-link" href="/work">
             <Roll>{`See all ${projects.length} projects`}</Roll>

@@ -189,11 +189,11 @@ export default function CaseStudy({ project }: { project: Project }) {
 
       <section className="case-ledger section" aria-labelledby="ledger-title">
         <h2 id="ledger-title" className="display" data-split>
-          The honest <em>part</em>
+          Good to <em>know</em>
         </h2>
         <div className="case-ledger-cols">
           <div data-reveal>
-            <h3>What is real</h3>
+            <h3>What works</h3>
             <ul>
               {study.real.map((t) => (
                 <li key={t}>{t}</li>
@@ -201,7 +201,7 @@ export default function CaseStudy({ project }: { project: Project }) {
             </ul>
           </div>
           <div data-reveal>
-            <h3>What it is not</h3>
+            <h3>Limits</h3>
             <ul>
               {study.limits.map((t) => (
                 <li key={t}>{t}</li>

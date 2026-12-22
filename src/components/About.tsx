@@ -8,15 +8,14 @@ export default function About() {
         <span className="label">(About)</span>
         <div className="about-copy">
           <h2 id="about-title" className="display" data-split>
-            Curious by nature. Engineer by training. <em>Builder by choice.</em>
+            I build things <em>people use.</em>
           </h2>
           <div className="about-cols">
             <p data-reveal>
-              I studied Artificial Intelligence at Cairo University and now work as a digital innovation specialist at the
-              Egyptian Food Bank, where my forecasts and automations are used by people who have no time for black boxes.
+              I studied Artificial Intelligence at Cairo University. At the Egyptian Food Bank I build forecasts, automations
+              and dashboards for staff.
             </p>
             <p data-reveal>
-              On my own I build products end to end: retries, approvals, audit trails and honest labels for what is mocked.
               I&apos;m looking for AI and machine learning work, full-time or freelance.
             </p>
           </div>

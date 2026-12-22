@@ -76,7 +76,7 @@ export default function Hero() {
           <p>
             AI systems that do real work, <em>with a human in control.</em>
           </p>
-          <span className="hero-note">*Automation, prediction and retrieval. Selected work, 2025 to 2026.</span>
+          <span className="hero-note">*Selected work, 2025 to 2026</span>
           <TLink className="hero-scroll" href="/#work">
             <span>Scroll</span>
             <i />

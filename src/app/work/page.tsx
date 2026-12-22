@@ -4,7 +4,7 @@ import WorkIndex from "@/components/WorkIndex";
 import { projects } from "@/lib/content";
 
 const title = "Work | Omar Ashraf";
-const description = `${projects.length} projects by Omar Ashraf: AI, automation, forecasting and real-time 3D websites, each with what is real and what is simulated.`;
+const description = `${projects.length} projects by Omar Ashraf: AI, automation, forecasting and 3D websites.`;
 
 export const metadata: Metadata = {
   title,

@@ -15,7 +15,7 @@ export default function NotFound() {
           Off the <em>map</em>
         </h1>
         <div>
-          <p>This page does not exist, or it moved. The work is still here.</p>
+          <p>This page does not exist or has moved.</p>
           <TLink className="text-link" href="/work">
             <Roll>See the work</Roll>
           </TLink>

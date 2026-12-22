@@ -23,7 +23,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", displ
 
 const title = "Omar Ashraf | AI & Automation Engineer";
 const description =
-  "AI and automation engineer in Cairo. Human-approved workflow automation, predictive models and document intelligence that ship and get used.";
+  "AI and automation engineer in Cairo. Workflow automation, forecasting, document tools and animated websites.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
