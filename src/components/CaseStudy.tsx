@@ -12,7 +12,9 @@ import Roll from "./Roll";
 import ShaderField from "./ShaderField";
 import TLink from "./TLink";
 
-const longestWord = (name: string) => Math.max(...name.split(" ").map((w) => w.length));
+// Capitals are wider, so each one counts as a letter and a quarter.
+const longestWord = (name: string) =>
+  Math.max(...name.split(" ").map((w) => w.length + (w.match(/[A-Z]/g)?.length ?? 0) / 4));
 
 export default function CaseStudy({ project }: { project: Project }) {
   const root = useRef<HTMLElement>(null);

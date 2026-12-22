@@ -4,11 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>BOUNTY · Build it. Run it.</title>
-    <meta name="description" content="A Most Wanted style 3D car garage and police pursuit in the browser. Spec your car, then outrun the city. A real-time 3D concept." />
+    <meta name="description" content="Build a car, then outrun the police. A 3D concept game in your browser." />
     <meta name="theme-color" content="#0c0d0b" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l3.6 7.4 8.2 1.2-5.9 5.8 1.4 8.1L16 20.7l-7.3 3.8 1.4-8.1-5.9-5.8 8.2-1.2z' fill='%23f2a71b'/%3E%3C/svg%3E" />
-    <script type="module" crossorigin src="/bounty/assets/index-QOFTdrC4.js"></script>
-    <link rel="stylesheet" crossorigin href="/bounty/assets/index-CMRHAqdn.css">
+    <script type="module" crossorigin src="/bounty/assets/index-Ck1Tn8eU.js"></script>
+    <link rel="stylesheet" crossorigin href="/bounty/assets/index-DQqecTNX.css">
   </head>
   <body>
     <canvas id="webgl" aria-hidden="true"></canvas>
@@ -23,10 +23,10 @@
         <div class="gate" hidden>
           <button type="button" class="btn btn--amber gate__on"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Start with sound</button>
           <button type="button" class="btn btn--ghost gate__off">Start muted</button>
-          <p class="gate__note mono">Engine, sirens and radio are generated live · M to mute</p>
+          <p class="gate__note mono">Press M to mute</p>
         </div>
       </div>
-      <p class="loader__note mono">Real-time 3D. A concept, not affiliated with any game studio.</p>
+      <p class="loader__note mono">A concept, not connected to any game studio.</p>
     </div>
 
     <header class="nav">
@@ -53,10 +53,10 @@
             <span class="line"><span>Build it.</span></span>
             <span class="line line--amber"><span>Run it.</span></span>
           </h1>
-          <p class="hero__sub">Spec a car down to the brake calipers, then take it into a city that wants it off the road. Everything you see is real-time 3D, running in your browser.</p>
+          <p class="hero__sub">Build your car, then take it into the city and outrun the police. All in 3D, in your browser.</p>
           <div class="hero__cta">
             <button type="button" class="btn btn--amber" data-go="garage">Enter the garage</button>
-            <button type="button" class="btn btn--ghost" data-go="drive">Straight to the streets</button>
+            <button type="button" class="btn btn--ghost" data-go="drive">Start driving</button>
           </div>
         </div>
         <div class="hero__hud mono" aria-hidden="true">
@@ -74,8 +74,8 @@
       <section class="chapter" id="build" data-shot="paint" data-demo="paint">
         <div class="chapter__copy">
           <p class="chapter__num mono">01 / Paint</p>
-          <h2 class="split">Paint that moves like paint.</h2>
-          <p>Gloss, metallic, pearl, matte, chrome. Each finish is a physically based clear coat over a base layer, so highlights roll across the body the way they do under a showroom rig. Change colour and it wipes on, front to back.</p>
+          <h2 class="split">Choose the paint.</h2>
+          <p>Gloss, metallic, pearl, matte or chrome. The light moves on each one like it does on a real car.</p>
           <p class="chapter__data mono"><span class="demo-paint">Arctic silver</span> · <span class="demo-finish">Metallic</span></p>
         </div>
       </section>
@@ -83,8 +83,8 @@
       <section class="chapter chapter--right" data-shot="wheel" data-demo="rims">
         <div class="chapter__copy">
           <p class="chapter__num mono">02 / Wheels</p>
-          <h2 class="split">Six wheels. Zero downloads.</h2>
-          <p>Every rim is generated in code: spoke count, dish depth, concave face, polished lip. Swap them and the calipers stay put while the wheel turns, like the real thing.</p>
+          <h2 class="split">Six wheel designs.</h2>
+          <p>Change the rims, the finish and the brake calipers, and see them turn.</p>
           <p class="chapter__data mono"><span class="demo-rim">Five-spoke</span></p>
         </div>
       </section>
@@ -92,8 +92,8 @@
       <section class="chapter" data-shot="side" data-demo="stance">
         <div class="chapter__copy">
           <p class="chapter__num mono">03 / Stance &amp; livery</p>
-          <h2 class="split">Lower. Wider. Louder.</h2>
-          <p>Ride height, negative camber, window tint, plate text and vinyls projected onto the body as you pick them. Then it all goes onto a wanted poster you can share.</p>
+          <h2 class="split">Make it yours.</h2>
+          <p>Set the height, camber, window tint, plate and vinyls. Then share it on a wanted poster.</p>
           <p class="chapter__data mono">Ride height <span class="demo-height">-20</span> mm · camber <span class="demo-camber">2.0</span>°</p>
         </div>
       </section>
@@ -102,7 +102,7 @@
         <div class="chapter__copy">
           <p class="chapter__num mono">04 / Run</p>
           <h2 class="split">Heat level five.</h2>
-          <p>Take the build into Port Calder. Trip a speed trap, stack up bounty, drop a pursuit breaker on the units behind you, then stay out of sight until the cooldown runs out.</p>
+          <p>Trip a speed trap, raise your bounty, then lose the police before they box you in.</p>
           <div class="run-meter mono" aria-hidden="true">
             <span>Heat</span>
             <b class="run-heat"><i></i><i></i><i></i><i></i><i></i></b>
@@ -114,9 +114,9 @@
 
       <section class="numbers" data-shot="top">
         <div class="numbers__grid">
-          <div><b data-count="6">0</b><span>rim designs, all procedural</span></div>
+          <div><b data-count="6">0</b><span>rim designs</span></div>
           <div><b data-count="5">0</b><span>paint finishes</span></div>
-          <div><b data-count="36">0</b><span>city blocks to lose them in</span></div>
+          <div><b data-count="36">0</b><span>city blocks</span></div>
           <div><b data-count="5">0</b><span>heat levels</span></div>
         </div>
       </section>
@@ -124,26 +124,26 @@
       <section class="shops" id="shops" data-shot="top" data-hud="off">
         <div class="shops__head">
           <p class="chapter__num mono">05 / For shops</p>
-          <h2 class="split">Built for the counter, not just the screen.</h2>
+          <h2 class="split">For real shops.</h2>
         </div>
         <div class="shops__cards">
           <article class="card">
             <p class="mono">Rim &amp; wrap shops</p>
-            <h3>Show it before the wrench comes out.</h3>
-            <p>Put the exact wheel, finish and wrap on the customer's car on a tablet at the counter.</p>
+            <h3>Show it before you fit it.</h3>
+            <p>Show the customer the wheels and wrap on a tablet.</p>
           </article>
           <article class="card">
             <p class="mono">Used-car showrooms</p>
-            <h3>Spec, share, test drive.</h3>
-            <p>Buyers configure from their phone, send the build to a friend, and take it for a spin in the city.</p>
+            <h3>Let buyers build it.</h3>
+            <p>Buyers build the car on their phone and send it to a friend.</p>
           </article>
           <article class="card">
             <p class="mono">Meets &amp; launches</p>
             <h3>A poster for every build.</h3>
-            <p>Every car that rolls in gets its own wanted poster with plate, stats and bounty, ready to post.</p>
+            <p>Every car gets its own poster, ready to post.</p>
           </article>
         </div>
-        <p class="shops__note"><b>Honest status:</b> this is a concept. The garage, the poster and the pursuit are real and run in your browser. A shop uploading its own 3D models, stock list and lead capture are planned, not built.</p>
+        <p class="shops__note">This is a concept. The garage, the poster and the pursuit work now. Your own car models and stock list are not built yet.</p>
         <div class="shops__cta"><button type="button" class="btn btn--amber" data-go="garage">Build yours</button></div>
       </section>
 
@@ -153,7 +153,7 @@
           <p>Car model: “Car Concept” by Eric Chadwick / Darmstadt Graphics Group, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, from the <a href="https://github.com/KhronosGroup/glTF-Sample-Assets" target="_blank" rel="noopener">Khronos glTF Sample Assets</a>, with the Khronos logos removed and rebuilt paint, wheels and glass.</p>
           <p>Textures: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0). Sound: synthesised live. Concept, design and build: <a href="https://omarelweeshy.vercel.app" target="_blank" rel="noopener">Omar Ashraf</a></p>
         </div>
-        <p class="footer__fine">BOUNTY and Port Calder are fictional, made as a design concept. Not affiliated with Electronic Arts, Need for Speed or any car maker.</p>
+        <p class="footer__fine">BOUNTY is a concept and Port Calder is not real. Not connected to Electronic Arts, Need for Speed or any car maker.</p>
       </footer>
     </main>
 

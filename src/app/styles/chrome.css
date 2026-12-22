@@ -13,6 +13,10 @@
   mix-blend-mode: difference;
   font-size: 15px;
   view-transition-name: site-header;
+  transition: transform 0.5s var(--ease);
+}
+.header.is-away:not(:focus-within) {
+  transform: translateY(-100%);
 }
 .header.is-on-accent,
 .header-on-accent .header {
@@ -279,6 +283,14 @@
   }
   .header-mark {
     padding: 11px 0;
+    transition:
+      opacity 0.3s,
+      visibility 0.3s;
+  }
+  /* The name sits on the text column here, so it leaves once you scroll. The menu has Home. */
+  .header.is-condensed:not(.is-on-accent) .header-mark {
+    opacity: 0;
+    visibility: hidden;
   }
   .menu {
     grid-template-columns: 1fr;

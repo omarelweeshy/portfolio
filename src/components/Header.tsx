@@ -22,6 +22,7 @@ export default function Header() {
   const [page, setPage] = useState(pathname);
   const [covered, setCovered] = useState(false);
   const [condensed, setCondensed] = useState(false);
+  const [away, setAway] = useState(false);
   const [hover, setHover] = useState(0);
   const menu = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -35,7 +36,15 @@ export default function Header() {
 
   // The four links sit in the bar at the top of a page and fold into Menu once you scroll.
   useEffect(() => {
-    const onScroll = () => setCondensed(window.scrollY > window.innerHeight * 0.5);
+    let last = window.scrollY;
+    // It also steps out of the way on the way down, so it never sits on the text being read.
+    const onScroll = () => {
+      const y = window.scrollY;
+      setCondensed(y > window.innerHeight * 0.5);
+      if (y < 120) setAway(false);
+      else if (Math.abs(y - last) > 6) setAway(y > last);
+      if (Math.abs(y - last) > 6) last = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -110,7 +119,7 @@ export default function Header() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className={["header", (open || covered) && "is-on-accent", (condensed || open || covered) && "is-condensed"].filter(Boolean).join(" ")}>
+      <header className={["header", (open || covered) && "is-on-accent", (condensed || open || covered) && "is-condensed", away && !open && !covered && "is-away"].filter(Boolean).join(" ")}>
         <TLink className="header-mark" href="/" move={open ? "none" : "back"} onClick={() => pick("/")} aria-label="Omar Ashraf, home">
           <Roll>Omar Ashraf</Roll>
           <sup>©</sup>

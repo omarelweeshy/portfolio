@@ -76,7 +76,7 @@ try {
 function mutate(fn) {
   try {
     if (storageFailed)
-      throw new Error("Storage is unavailable or damaged. Export a backup before changing browser storage.");
+      throw new Error("Your browser storage is blocked or damaged. Download a backup first.");
     const raw = localStorage.getItem(KEY);
     const next = raw ? validateState(JSON.parse(raw)) : structuredClone(state);
     fn(next);
@@ -144,13 +144,13 @@ function nav() {
     )
     .join(
       "",
-    )}</nav><div class="sidebar-bottom"><div class="quiet-card">${icon("leaf")}<strong>Good work takes time.</strong><p>Make yours count.</p></div><button class="nav-item ${view === "settings" ? "active" : ""}" data-view="settings">${icon("settings")}Settings & backups</button><div class="profile"><span class="avatar">Y</span><div><strong>Your workspace</strong><small>Saved on this browser</small></div><span class="online-dot"></span></div></div></aside>`;
+    )}</nav><div class="sidebar-bottom"><div class="quiet-card">${icon("leaf")}<strong>No account needed</strong><p>Your data stays in this browser.</p></div><button class="nav-item ${view === "settings" ? "active" : ""}" data-view="settings">${icon("settings")}Settings and backups</button><div class="profile"><span class="avatar">Y</span><div><strong>Your workspace</strong><small>Saved on this browser</small></div><span class="online-dot"></span></div></div></aside>`;
 }
 function header() {
   return `<header class="topbar"><div><span class="crumb">Workspace</span><span class="slash">/</span><strong>${view === "time" ? "Time tracking" : view.charAt(0).toUpperCase() + view.slice(1)}</strong></div><div class="topbar-right"><span class="save-state"><span class="online-dot"></span>${storageFailed ? "Storage unavailable" : "Saved locally"}</span><button class="icon-button" data-action="settings" aria-label="Open workspace settings">${icon("settings")}</button><span class="avatar small">Y</span></div></header>`;
 }
-function hero(eyebrow, title, sub, action = "") {
-  return `<div class="page-heading"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p>${sub}</p></div>${action}</div>`;
+function hero(title, sub, action = "") {
+  return `<div class="page-heading"><div><h1>${title}</h1><p>${sub}</p></div>${action}</div>`;
 }
 function stat(label, value, foot, style = "") {
   return `<div class="stat ${style}"><div class="stat-label">${label}</div><div class="stat-value">${value}</div><small>${foot}</small></div>`;
@@ -164,12 +164,12 @@ function timePage() {
   const todayLabel = selected === dayKey() ? "Today" : dateText(selected, { weekday: "long" });
   return (
     hero(
-      "MAKE TIME FOR GOOD WORK",
-      "Your time, well spent.",
-      "A little focus. A clear record. A better working day.",
+      
+      "Time",
+      "Track your work by project.",
       `<button class="button primary" data-action="new-entry">${icon("plus")}Track time</button>`,
     ) +
-    `<div class="stats">${stat("THIS WEEK", duration(total(week)), `${(total(week) / 3600).toFixed(1)} of ${state.settings.goal} hour weekly goal`)}${stat("BILLABLE HOURS", duration(total(billable)), `${total(week) ? Math.round((total(billable) / total(week)) * 100) : 0}% of your tracked time`)}${stat("UNBILLED VALUE", money(unbilled.reduce((n, e) => n + amount(e), 0)), "Across all dates · ready to invoice", "accent-stat")}</div><div class="time-layout"><section class="panel timesheet"><div class="panel-toolbar"><div class="segmented"><button data-mode="day" class="${mode === "day" ? "selected" : ""}">Day</button><button data-mode="week" class="${mode === "week" ? "selected" : ""}">Week</button></div><div class="date-controls"><button class="icon-button" data-action="previous" aria-label="Previous ${mode}">${icon("arrow", "rotate")}</button><strong>${dateText(days[0])} – ${dateText(days[6])}, ${selected.slice(0, 4)}</strong><button class="icon-button" data-action="next" aria-label="Next ${mode}">${icon("arrow")}</button><button class="button tiny" data-action="today">Today</button></div></div><div class="week-strip">${days
+    `<div class="stats">${stat("THIS WEEK", duration(total(week)), `${(total(week) / 3600).toFixed(1)} of ${state.settings.goal} hours`)}${stat("BILLABLE HOURS", duration(total(billable)), `${total(week) ? Math.round((total(billable) / total(week)) * 100) : 0}% of this week`)}${stat("NOT BILLED YET", money(unbilled.reduce((n, e) => n + amount(e), 0)), "Ready to invoice", "accent-stat")}</div><div class="time-layout"><section class="panel timesheet"><div class="panel-toolbar"><div class="segmented"><button data-mode="day" class="${mode === "day" ? "selected" : ""}">Day</button><button data-mode="week" class="${mode === "week" ? "selected" : ""}">Week</button></div><div class="date-controls"><button class="icon-button" data-action="previous" aria-label="Previous ${mode}">${icon("arrow", "rotate")}</button><strong>${dateText(days[0])} – ${dateText(days[6])}, ${selected.slice(0, 4)}</strong><button class="icon-button" data-action="next" aria-label="Next ${mode}">${icon("arrow")}</button><button class="button tiny" data-action="today">Today</button></div></div><div class="week-strip">${days
       .map((d) => {
         const secs = total(filteredEntries([d, d]));
         return `<button data-day="${d}" class="day ${d === selected ? "chosen" : ""} ${d === dayKey() ? "is-today" : ""}"><small>${dateText(d, { weekday: "short" })}</small><span>${new Date(d + "T12:00:00").getDate()}</span><div class="day-bar"><i style="height:${Math.min(100, (secs / 28800) * 100)}%"></i></div><strong>${duration(secs)}</strong></button>`;
@@ -181,14 +181,14 @@ function timePage() {
         .sort((a, b) => b.date.localeCompare(a.date))
         .map(entryRow)
         .join("") ||
-      `<div class="empty">${icon("clock")}<h3>A little room for good work.</h3><p>No time entries match this view.</p><button class="button" data-action="new-entry">Add your first entry</button></div>`
-    }</div><div class="sheet-total"><span>${mode === "day" ? "Day" : "Week"} total</span><strong>${duration(total(mode === "day" ? daily : week))}<small>hours</small></strong></div><button class="add-entry" data-action="new-entry">${icon("plus")}Add a time entry</button></section><aside class="right-rail"><div class="panel focus-card"><span class="pill">${icon("leaf")}A MOMENT OF FOCUS</span><h2>One thing at a time.</h2><p>Start a timer and give your best work a little space.</p><button class="button dark" data-action="new-timer">${icon("play")}Start a timer</button><div class="focus-art" aria-hidden="true"><div class="orbit one"></div><div class="orbit two"></div><div class="art-center">h</div><span class="spark a">✦</span><span class="spark b">✦</span></div></div><div class="panel project-summary"><div class="section-top"><h2>On your radar</h2><button class="text-button" data-view="projects">View all ${icon("arrow")}</button></div>${
+      `<div class="empty">${icon("clock")}<h3>No entries</h3><p>Nothing here for these dates.</p><button class="button" data-action="new-entry">Add an entry</button></div>`
+    }</div><div class="sheet-total"><span>${mode === "day" ? "Day" : "Week"} total</span><strong>${duration(total(mode === "day" ? daily : week))}<small>hours</small></strong></div><button class="add-entry" data-action="new-entry">${icon("plus")}Add a time entry</button></section><aside class="right-rail"><div class="panel focus-card"><h2>Timer</h2><p>Start it when you start working.</p><button class="button dark" data-action="new-timer">${icon("play")}Start a timer</button><div class="focus-art" aria-hidden="true"><div class="orbit one"></div><div class="orbit two"></div><div class="art-center">h</div><span class="spark a">✦</span><span class="spark b">✦</span></div></div><div class="panel project-summary"><div class="section-top"><h2>Project budgets</h2><button class="text-button" data-view="projects">View all ${icon("arrow")}</button></div>${
       state.projects
         .filter((p) => !p.archived)
         .slice(0, 3)
         .map(projectMini)
         .join("") || '<p class="muted">Your projects will appear here.</p>'
-    }</div><div class="local-note">${icon("check")}Your work stays in this browser.<br><button class="text-button" data-view="settings">Export a backup for safekeeping ${icon("arrow")}</button></div></aside></div>`
+    }</div><div class="local-note">${icon("check")}Saved in this browser only.<br><button class="text-button" data-view="settings">Download a backup ${icon("arrow")}</button></div></aside></div>`
   );
 }
 function entryRow(e) {
@@ -204,9 +204,9 @@ function projectMini(p) {
 function projectsPage() {
   return (
     hero(
-      "A CLEARER PICTURE",
-      "Space for every project.",
-      "Keep your work, budgets, and billable hours together.",
+      
+      "Projects",
+      "Rates, budgets and hours for each project.",
       `<button class="button primary" data-action="new-project">${icon("plus")}New project</button>`,
     ) +
     `<div class="project-grid">${state.projects.map((p) => `<article class="panel project-card"><div class="card-heading"><span class="project-avatar" style="color:${p.color};background:${p.color}18">${icon("projects")}</span><button class="icon-button" data-edit-project="${p.id}" aria-label="Edit ${esc(p.name)}">${icon("edit")}</button></div><p class="eyebrow">${esc(client(p.clientId)?.name)}</p><h2>${esc(p.name)}</h2>${p.archived ? '<span class="status-badge">Archived</span>' : ""}${projectMini(p)}<div class="card-footer"><span>${money(p.rateCents)} <small>/ hour</small></span><button class="text-button" data-project-time="${p.id}">View time ${icon("arrow")}</button></div></article>`).join("") || empty("Your next project starts here.", "Add a client, then create a project.")}</div>`
@@ -215,9 +215,9 @@ function projectsPage() {
 function clientsPage() {
   return (
     hero(
-      "GOOD PEOPLE, GOOD WORK",
-      "Your client circle.",
-      "A home for the people you do your best work with.",
+      
+      "Clients",
+      "The people you work for.",
       `<button class="button primary" data-action="new-client">${icon("plus")}New client</button>`,
     ) +
     `<section class="panel"><div class="table-scroll"><table><thead><tr><th>Client</th><th>Contact</th><th>Projects</th><th>Unbilled</th><th></th></tr></thead><tbody>${state.clients.map((c) => `<tr><td><div class="client-cell"><span class="avatar client-avatar">${esc(c.name.slice(0, 2).toUpperCase())}</span><strong>${esc(c.name)}</strong></div></td><td>${esc(c.email) || '<span class="muted">No email added</span>'}</td><td>${state.projects.filter((p) => p.clientId === c.id).length}</td><td>${money(state.entries.filter((e) => project(e.projectId)?.clientId === c.id && !e.invoiceId).reduce((n, e) => n + amount(e), 0))}</td><td><button class="icon-button" data-edit-client="${c.id}" aria-label="Edit ${esc(c.name)}">${icon("edit")}</button></td></tr>`).join("")}</tbody></table></div>${state.clients.length ? "" : empty("Meet your next client.", "Add your first client to get started.")}</section>`
@@ -230,19 +230,19 @@ function reportsPage() {
     billable = entries.filter((e) => e.billable);
   return (
     hero(
-      "FOLLOW YOUR PROGRESS",
-      "See where your time goes.",
-      "A weekly view of your focus, value, and project mix.",
+      
+      "Reports",
+      "Your hours for each week.",
       `<button class="button" data-action="export-time">${icon("download")}Export CSV</button>`,
     ) +
-    `<div class="panel-toolbar report-controls"><button class="button" data-action="previous">${icon("arrow", "rotate")}Previous week</button><strong>${dateText(days[0])} – ${dateText(days[6])}</strong><button class="button" data-action="next">Next week${icon("arrow")}</button></div><div class="stats">${stat("TOTAL TRACKED", duration(total(entries)), `${entries.length} time entries`)}${stat("BILLABLE VALUE", money(billable.reduce((n, e) => n + amount(e), 0)), "Based on saved entry rates")}${stat("WEEKLY GOAL", `${Math.round((hours / (state.settings.goal || 1)) * 100)}%`, `${hours.toFixed(1)} / ${state.settings.goal} hours`, "accent-stat")}</div><div class="report-grid"><section class="panel chart-panel"><h2>Your working rhythm</h2><p class="muted">Hours tracked each day</p><div class="bar-chart">${days
+    `<div class="panel-toolbar report-controls"><button class="button" data-action="previous">${icon("arrow", "rotate")}Previous week</button><strong>${dateText(days[0])} – ${dateText(days[6])}</strong><button class="button" data-action="next">Next week${icon("arrow")}</button></div><div class="stats">${stat("TOTAL TRACKED", duration(total(entries)), `${entries.length} time entries`)}${stat("BILLABLE VALUE", money(billable.reduce((n, e) => n + amount(e), 0)), "At your saved rates")}${stat("WEEKLY GOAL", `${Math.round((hours / (state.settings.goal || 1)) * 100)}%`, `${hours.toFixed(1)} / ${state.settings.goal} hours`, "accent-stat")}</div><div class="report-grid"><section class="panel chart-panel"><h2>Hours by day</h2><div class="bar-chart">${days
       .map((d) => {
         const h = total(entries.filter((e) => e.date === d)) / 3600;
         return `<div class="chart-column"><strong>${h.toFixed(1)}h</strong><div class="chart-track"><i style="height:${Math.max(h ? 3 : 0, (h / Math.max(8, ...days.map((x) => total(entries.filter((e) => e.date === x)) / 3600))) * 100)}%"></i></div><small>${dateText(d, { weekday: "short" })}</small></div>`;
       })
       .join(
         "",
-      )}</div></section><section class="panel breakdown"><h2>Time by project</h2><p class="muted">Your work, in perspective</p>${
+      )}</div></section><section class="panel breakdown"><h2>Time by project</h2>${
       state.projects
         .map((p) => {
           const h = total(entries.filter((e) => e.projectId === p.id)) / 3600;
@@ -258,12 +258,12 @@ function invoicesPage() {
   const invoices = state.invoices.filter((i) => invoiceFilter === "all" || i.status === invoiceFilter);
   return (
     hero(
-      "FROM WORK TO WORTH",
-      "Make your hours count.",
-      "Create invoices from unbilled time. Keep a clear record.",
+      
+      "Invoices",
+      "Turn your unbilled hours into invoices.",
       `<button class="button primary" data-action="new-invoice">${icon("plus")}Create invoice</button>`,
     ) +
-    `<div class="notice">${icon("invoices")}Invoices are records you export and send yourself. Payment status is recorded manually.</div><section class="panel"><div class="section-top"><h2>Your invoices</h2><select id="invoice-filter" aria-label="Invoice status"><option value="all">All statuses</option>${["draft", "paid", "void"].map((v) => `<option ${invoiceFilter === v ? "selected" : ""} value="${v}">${v.charAt(0).toUpperCase() + v.slice(1)}</option>`).join("")}</select></div><div class="table-scroll"><table><thead><tr><th>Invoice</th><th>Client</th><th>Issued / due</th><th>Status</th><th>Amount</th><th></th></tr></thead><tbody>${invoices
+    `<div class="notice">${icon("invoices")}You send the invoices and mark them as paid yourself.</div><section class="panel"><div class="section-top"><h2>Your invoices</h2><select id="invoice-filter" aria-label="Invoice status"><option value="all">All statuses</option>${["draft", "paid", "void"].map((v) => `<option ${invoiceFilter === v ? "selected" : ""} value="${v}">${v.charAt(0).toUpperCase() + v.slice(1)}</option>`).join("")}</select></div><div class="table-scroll"><table><thead><tr><th>Invoice</th><th>Client</th><th>Issued / due</th><th>Status</th><th>Amount</th><th></th></tr></thead><tbody>${invoices
       .slice()
       .reverse()
       .map(
@@ -272,13 +272,13 @@ function invoicesPage() {
       )
       .join(
         "",
-      )}</tbody></table></div>${invoices.length ? "" : empty("Your good work deserves an invoice.", "Create one from a client’s unbilled time.")}</section>`
+      )}</tbody></table></div>${invoices.length ? "" : empty("No invoices yet", "Create one from a client’s hours.")}</section>`
   );
 }
 function settingsPage() {
   return (
-    hero("MAKE IT YOURS", "A workspace that fits.", "Your studio details, preferences, and data backups.") +
-    `<div class="settings-grid"><form class="panel settings-form" id="settings-form"><h2>Studio details</h2><p class="muted">These details appear on newly created invoices.</p><label>Studio name<input name="name" value="${esc(state.settings.name)}" required maxlength="120"></label><label>Email<input type="email" name="email" maxlength="200" value="${esc(state.settings.email)}"></label><label>Address<textarea name="address" maxlength="2000">${esc(state.settings.address)}</textarea></label><div class="form-grid"><label>Currency<select name="currency" ${state.entries.length || state.invoices.length || state.timer ? "disabled" : ""}>${["USD", "EGP", "EUR", "GBP"].map((c) => `<option ${c === state.settings.currency ? "selected" : ""}>${c}</option>`).join("")}</select></label><label>Weekly goal (hours)<input name="goal" type="number" min="1" max="168" required value="${state.settings.goal}"></label></div><small class="muted">Currency is locked while records exist to avoid relabeling amounts. Start a clean workspace to change it.</small><button class="button primary" type="submit">Save preferences</button></form><div><section class="panel settings-form"><h2>Your data, in your hands.</h2><p>Records are stored in this browser on this device. They are not synced to a server. Download backups regularly.</p><button class="button" data-action="backup">${icon("download")}Download backup</button><label class="import-label">Restore a backup<input type="file" id="import-backup" accept="application/json,.json"></label><small class="muted">Restoring replaces this browser’s workspace. Download a current backup first.</small></section><section class="panel settings-form danger-zone"><h2>A fresh start</h2><p>${state.demo ? "This workspace contains fictional sample clients and time entries." : "Clear all clients, projects, entries, and invoices."}</p><button class="button danger" data-action="clear">Start a clean workspace</button></section><p class="build-note">Hourmark · An independent Harvest-inspired workspace.<br>No connection to Harvest, payment providers, or email services.</p></div></div>`
+    hero("Settings and backups", "Your details, your weekly goal and your data.") +
+    `<div class="settings-grid"><form class="panel settings-form" id="settings-form"><h2>Studio details</h2><p class="muted">Shown on new invoices.</p><label>Studio name<input name="name" value="${esc(state.settings.name)}" required maxlength="120"></label><label>Email<input type="email" name="email" maxlength="200" value="${esc(state.settings.email)}"></label><label>Address<textarea name="address" maxlength="2000">${esc(state.settings.address)}</textarea></label><div class="form-grid"><label>Currency<select name="currency" ${state.entries.length || state.invoices.length || state.timer ? "disabled" : ""}>${["USD", "EGP", "EUR", "GBP"].map((c) => `<option ${c === state.settings.currency ? "selected" : ""}>${c}</option>`).join("")}</select></label><label>Weekly goal (hours)<input name="goal" type="number" min="1" max="168" required value="${state.settings.goal}"></label></div><small class="muted">You can change the currency only in an empty workspace.</small><button class="button primary" type="submit">Save</button></form><div><section class="panel settings-form"><h2>Your data</h2><p>Everything is saved in this browser only. Download a backup from time to time.</p><button class="button" data-action="backup">${icon("download")}Download backup</button><label class="import-label">Restore a backup<input type="file" id="import-backup" accept="application/json,.json"></label><small class="muted">This replaces everything here now.</small></section><section class="panel settings-form danger-zone"><h2>Start over</h2><p>${state.demo ? "Remove the sample clients and entries." : "Remove all clients, projects, entries and invoices."}</p><button class="button danger" data-action="clear">Clear everything</button></section><p class="build-note">Hourmark, inspired by Harvest.<br>Not connected to Harvest.</p></div></div>`
   );
 }
 function empty(title, sub) {
@@ -287,7 +287,7 @@ function empty(title, sub) {
 function render() {
   document.title = `${view === "time" ? "Time" : view[0].toUpperCase() + view.slice(1)} | Hourmark`;
   $("#app").innerHTML =
-    `${nav()}<div class="shell">${header()}<main id="main" tabindex="-1">${storageFailed ? '<div class="notice error">Browser storage is unavailable or contains invalid data. Changes are disabled. Preserve a backup before clearing site data.</div>' : ""}${state.demo ? '<div class="sample-banner"><span><span class="sample-dot"></span>Sample workspace <span class="sample-detail">· Fictional clients and entries. Make it yours when you’re ready.</span></span><button data-action="clear">Start fresh ' + icon("arrow") + "</button></div>" : ""}${{ time: timePage, projects: projectsPage, clients: clientsPage, reports: reportsPage, invoices: invoicesPage, settings: settingsPage }[view]()}<footer class="page-footer"><span>Time well spent.</span><span>Made for the work that matters.</span></footer></main></div>${state.timer ? `<div class="running-timer"><span class="live-dot"></span><div><small>TIMER RUNNING · ${esc(project(state.timer.projectId)?.name)}</small><strong>${esc(state.timer.task)} <span id="running-clock">${clock(runningSeconds())}</span></strong></div><button class="button primary" data-action="stop-timer">${icon("stop")}Stop & save</button></div>` : ""}`;
+    `${nav()}<div class="shell">${header()}<main id="main" tabindex="-1">${storageFailed ? '<div class="notice error">Your browser blocked storage or the saved data is damaged, so nothing can be changed. Download a backup before you clear it.</div>' : ""}${state.demo ? '<div class="sample-banner"><span><span class="sample-dot"></span>Sample workspace <span class="sample-detail">· These clients and entries are made up.</span></span><button data-action="clear">Start fresh ' + icon("arrow") + "</button></div>" : ""}${{ time: timePage, projects: projectsPage, clients: clientsPage, reports: reportsPage, invoices: invoicesPage, settings: settingsPage }[view]()}<footer class="page-footer"><span>Hourmark</span><span>Saved in this browser only</span></footer></main></div>${state.timer ? `<div class="running-timer"><span class="live-dot"></span><div><small>TIMER RUNNING · ${esc(project(state.timer.projectId)?.name)}</small><strong>${esc(state.timer.task)} <span id="running-clock">${clock(runningSeconds())}</span></strong></div><button class="button primary" data-action="stop-timer">${icon("stop")}Stop & save</button></div>` : ""}`;
   bind();
 }
 function clock(s) {
@@ -376,7 +376,7 @@ function bind() {
           };
         })
       )
-        toast("Studio preferences saved.");
+        toast("Saved.");
     };
   const file = $("#import-backup");
   if (file) file.onchange = () => restore(file.files[0]);
@@ -400,15 +400,15 @@ function action(a) {
     render();
   }
   if (a === "stop-timer") {
-    if (mutate((s) => stopTimer(s))) toast("Timer saved to your timesheet.");
+    if (mutate((s) => stopTimer(s))) toast("Time saved.");
   }
   if (a === "export-time") exportTime();
   if (a === "backup") backup();
   if (a === "clear")
     confirmDialog(
-      "Start a clean workspace?",
-      "This removes all records in this browser. Download a backup first. Your studio preferences will be kept.",
-      "Clear workspace",
+      "Clear everything?",
+      "This deletes every client, project, entry and invoice here. Download a backup first. Your settings stay.",
+      "Clear everything",
       () =>
         mutate((s) => {
           s.clients = [];
@@ -449,14 +449,14 @@ function entryDialog(id = null, timerMode = false) {
   const available = state.projects.filter((p) => !p.archived || p.id === e?.projectId);
   if (!available.length) {
     showDialog(
-      "First, create a project.",
-      `<p>Time entries belong to a project. Add a client and project to get started.</p><div class="modal-actions"><button class="button primary" id="setup-project">Create project</button></div>`,
+      "Add a project first",
+      `<p>Every time entry belongs to a project.</p><div class="modal-actions"><button class="button primary" id="setup-project">Create project</button></div>`,
     );
     $("#setup-project").onclick = () => projectDialog();
     return;
   }
   showDialog(
-    e ? "Edit time entry" : timerMode ? "Make a little space for focus." : "Track your work.",
+    e ? "Edit time entry" : timerMode ? "Start a timer" : "Add time",
     `<form id="entry-form"><label>Project<select name="projectId" required>${available.map((p) => `<option value="${p.id}" ${p.id === (e?.projectId || projectFilter) ? "selected" : ""}>${esc(p.name)} · ${esc(client(p.clientId)?.name)}</option>`).join("")}</select></label><label>Task<input name="task" value="${esc(e?.task || "Design")}" required maxlength="120" list="tasks"></label><datalist id="tasks"><option>Design</option><option>Development</option><option>Research</option><option>Strategy</option><option>Admin</option></datalist><label>Notes<textarea name="notes" placeholder="What are you working on?" maxlength="2000">${esc(e?.notes || "")}</textarea></label>${timerMode ? "" : `<div class="form-grid"><label>Date<input name="date" type="date" value="${e?.date || selected}" required></label><label>Duration<input name="hours" placeholder="1:30 or 1.5" value="${e ? (e.seconds / 3600).toFixed(4) : ""}" required inputmode="decimal"></label></div>`}<label class="checkbox"><input type="checkbox" name="billable" ${!e || e.billable ? "checked" : ""}>Billable time</label><p class="form-error" id="form-error" role="alert"></p><div class="modal-actions">${e ? `<button class="icon-button delete-entry" type="button" id="delete-entry" aria-label="Delete entry">${icon("trash")}</button>` : ""}${!e && !timerMode ? `<button type="button" class="button" id="start-instead" ${state.timer ? "disabled" : ""}>${icon("play")}Start timer instead</button>` : ""}<button class="button primary" type="submit" ${timerMode && state.timer ? "disabled" : ""}>${timerMode ? `${icon("play")}Start timer` : "Save entry"}</button></div></form>`,
   );
   const form = $("#entry-form");
@@ -479,11 +479,11 @@ function entryDialog(id = null, timerMode = false) {
     }
     const f = new FormData(form),
       seconds = parseHours(f.get("hours"));
-    if (!seconds) return ($("#form-error").textContent = "Enter a positive duration, such as 1:30 or 1.5.");
+    if (!seconds) return ($("#form-error").textContent = "Enter a time like 1:30 or 1.5.");
     if (
       mutate((s) => {
         const old = s.entries.find((x) => x.id === id);
-        if (id && (!old || old.invoiceId)) throw new Error("This entry changed in another tab. Reopen it.");
+        if (id && (!old || old.invoiceId)) throw new Error("This entry changed in another tab. Open it again.");
         const p = s.projects.find((p) => p.id === v.projectId);
         const data = {
           ...v,
@@ -508,7 +508,7 @@ function entryDialog(id = null, timerMode = false) {
     $("#delete-entry").onclick = () =>
       confirmDialog(
         "Delete this time entry?",
-        "This removes the entry from your timesheet.",
+        "You cannot undo this.",
         "Delete entry",
         () =>
           mutate((s) => {
@@ -536,7 +536,7 @@ function startTimer(v) {
 function clientDialog(id) {
   const c = state.clients.find((c) => c.id === id);
   showDialog(
-    c ? "Edit client" : "A new connection.",
+    c ? "Edit client" : "New client",
     `<form id="client-form"><label>Client name<input name="name" required maxlength="120" value="${esc(c?.name || "")}" placeholder="e.g. Studio North"></label><label>Email<input name="email" type="email" maxlength="200" value="${esc(c?.email || "")}"></label><label>Billing address<textarea name="address" maxlength="2000">${esc(c?.address || "")}</textarea></label><div class="modal-actions"><button class="button primary">Save client</button></div></form>`,
   );
   $("#client-form").onsubmit = (e) => {
@@ -563,15 +563,15 @@ function projectDialog(id) {
   const p = state.projects.find((p) => p.id === id);
   if (!state.clients.length) {
     showDialog(
-      "Start with a client.",
-      `<p>Add a client before creating your first project.</p><div class="modal-actions"><button class="button primary" id="setup-client">Add client</button></div>`,
+      "Add a client first",
+      `<p>Every project belongs to a client.</p><div class="modal-actions"><button class="button primary" id="setup-client">Add client</button></div>`,
     );
     $("#setup-client").onclick = () => clientDialog();
     return;
   }
   showDialog(
-    p ? "Edit project" : "Room for something new.",
-    `<form id="project-form"><label>Project name<input name="name" required maxlength="120" value="${esc(p?.name || "")}"></label><label>Client<select name="clientId" ${p && state.entries.some((e) => e.projectId === p.id) ? "disabled" : ""}>${state.clients.map((c) => `<option value="${c.id}" ${c.id === p?.clientId ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label><div class="form-grid"><label>Hourly rate (${state.settings.currency})<input name="rate" type="number" min="0" max="1000000" step="0.01" value="${p ? p.rateCents / 100 : 65}" required></label><label>Budget in hours<input name="budget" type="number" min="0" max="100000" step="0.25" value="${p?.budget || 0}" required></label></div><label>Project color<input name="color" type="color" value="${p?.color || "#df734f"}"></label>${p ? `<label class="checkbox"><input type="checkbox" name="archived" ${p.archived ? "checked" : ""}>Archive project</label><small class="muted">Rate changes apply to new entries. Saved entries keep their original rate. Client is locked once time exists.</small>` : ""}<div class="modal-actions"><button class="button primary">Save project</button></div></form>`,
+    p ? "Edit project" : "New project",
+    `<form id="project-form"><label>Project name<input name="name" required maxlength="120" value="${esc(p?.name || "")}"></label><label>Client<select name="clientId" ${p && state.entries.some((e) => e.projectId === p.id) ? "disabled" : ""}>${state.clients.map((c) => `<option value="${c.id}" ${c.id === p?.clientId ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label><div class="form-grid"><label>Hourly rate (${state.settings.currency})<input name="rate" type="number" min="0" max="1000000" step="0.01" value="${p ? p.rateCents / 100 : 65}" required></label><label>Budget in hours<input name="budget" type="number" min="0" max="100000" step="0.25" value="${p?.budget || 0}" required></label></div><label>Project color<input name="color" type="color" value="${p?.color || "#df734f"}"></label>${p ? `<label class="checkbox"><input type="checkbox" name="archived" ${p.archived ? "checked" : ""}>Archive project</label><small class="muted">A new rate applies to new entries only.</small>` : ""}<div class="modal-actions"><button class="button primary">Save project</button></div></form>`,
   );
   $("#project-form").onsubmit = (e) => {
     e.preventDefault();
@@ -588,7 +588,7 @@ function projectDialog(id) {
           archived: f.has("archived"),
         };
         if (data.archived && s.timer?.projectId === id)
-          throw new Error("Stop the project’s running timer before archiving.");
+          throw new Error("Stop this project’s timer first.");
         if (old) Object.assign(old, data);
         else s.projects.push({ id: uid(), ...data });
       })
@@ -599,11 +599,11 @@ function projectDialog(id) {
   };
 }
 function newInvoiceDialog() {
-  if (!state.clients.length) return toast("Add a client and track billable time first.");
+  if (!state.clients.length) return toast("Track some billable time first.");
   const dates = state.entries.map((e) => e.date).sort();
   showDialog(
-    "Turn your hours into an invoice.",
-    `<form id="invoice-form"><label>Client<select name="clientId">${state.clients.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></label><div class="form-grid"><label>From<input name="from" type="date" required value="${dates[0] || dayKey()}"></label><label>Through<input name="to" type="date" required value="${dates.at(-1) || dayKey()}"></label></div><div class="notice">All unbilled entries for this client in the selected range will be included. Included entries become locked to prevent double billing.</div><p class="form-error" id="form-error" role="alert"></p><div class="modal-actions"><button class="button primary">Create draft invoice</button></div></form>`,
+    "New invoice",
+    `<form id="invoice-form"><label>Client<select name="clientId">${state.clients.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></label><div class="form-grid"><label>From<input name="from" type="date" required value="${dates[0] || dayKey()}"></label><label>Through<input name="to" type="date" required value="${dates.at(-1) || dayKey()}"></label></div><div class="notice">This adds all unbilled hours for these dates. Those entries are then locked.</div><p class="form-error" id="form-error" role="alert"></p><div class="modal-actions"><button class="button primary">Create draft invoice</button></div></form>`,
   );
   $("#invoice-form").onsubmit = (e) => {
     e.preventDefault();
@@ -614,18 +614,18 @@ function newInvoiceDialog() {
       view = "invoices";
       render();
       invoiceDialog(invoice.id);
-      toast("Draft created. Your time is reserved.");
+      toast("Draft created.");
     }
   };
 }
 function invoiceHtml(i) {
-  return `<article class="invoice-paper"><div class="invoice-head"><div><div class="invoice-logo">hourmark<span>.</span></div><h3>${esc(i.sender.name)}</h3><p>${esc(i.sender.address).replaceAll("\n", "<br>")}<br>${esc(i.sender.email)}</p></div><div><div class="eyebrow">INVOICE</div><h2>${esc(i.number)}</h2><span class="status-badge ${i.status}">${i.status}</span></div></div><div class="invoice-meta"><div><small>BILL TO</small><strong>${esc(i.client.name)}</strong><p>${esc(i.client.address).replaceAll("\n", "<br>")}<br>${esc(i.client.email)}</p></div><div><small>ISSUED</small><strong>${dateText(i.date, { year: "numeric", month: "long", day: "numeric" })}</strong><small>DUE DATE</small><strong>${dateText(i.due, { year: "numeric", month: "long", day: "numeric" })}</strong></div></div><table class="invoice-lines"><thead><tr><th>Description</th><th>Hours</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${i.lines.map((l) => `<tr><td>${esc(l.description)}<small class="cell-small">${dateText(l.date)}</small></td><td>${(l.seconds / 3600).toFixed(2)}</td><td>${money(l.rateCents, i.currency)}</td><td>${money(l.totalCents, i.currency)}</td></tr>`).join("")}</tbody></table><div class="invoice-total"><span>Total due <small>${i.currency}</small></span><strong>${money(i.totalCents, i.currency)}</strong></div><p class="invoice-thanks">Thank you for the opportunity to do good work together.</p><small class="muted">No tax calculated. Amounts are based on exact tracked duration, rounded per line. Hours are shown to two decimals.</small></article>`;
+  return `<article class="invoice-paper"><div class="invoice-head"><div><div class="invoice-logo">hourmark<span>.</span></div><h3>${esc(i.sender.name)}</h3><p>${esc(i.sender.address).replaceAll("\n", "<br>")}<br>${esc(i.sender.email)}</p></div><div><div class="eyebrow">INVOICE</div><h2>${esc(i.number)}</h2><span class="status-badge ${i.status}">${i.status}</span></div></div><div class="invoice-meta"><div><small>BILL TO</small><strong>${esc(i.client.name)}</strong><p>${esc(i.client.address).replaceAll("\n", "<br>")}<br>${esc(i.client.email)}</p></div><div><small>ISSUED</small><strong>${dateText(i.date, { year: "numeric", month: "long", day: "numeric" })}</strong><small>DUE DATE</small><strong>${dateText(i.due, { year: "numeric", month: "long", day: "numeric" })}</strong></div></div><table class="invoice-lines"><thead><tr><th>Description</th><th>Hours</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${i.lines.map((l) => `<tr><td>${esc(l.description)}<small class="cell-small">${dateText(l.date)}</small></td><td>${(l.seconds / 3600).toFixed(2)}</td><td>${money(l.rateCents, i.currency)}</td><td>${money(l.totalCents, i.currency)}</td></tr>`).join("")}</tbody></table><div class="invoice-total"><span>Total due <small>${i.currency}</small></span><strong>${money(i.totalCents, i.currency)}</strong></div><p class="invoice-thanks">Thank you for your business.</p><small class="muted">Tax is not included. Each line is rounded.</small></article>`;
 }
 function invoiceDialog(id) {
   const i = state.invoices.find((i) => i.id === id);
   showDialog(
     `${esc(i.number)} · ${esc(i.client.name)}`,
-    `<div class="invoice-actions"><button class="button" id="print-invoice">${icon("download")}Print / Save PDF</button>${i.status === "draft" ? '<button class="button primary" id="pay-invoice">Record as paid</button><button class="text-button danger-text" id="void-invoice">Void invoice</button>' : ""}</div>${invoiceHtml(i)}`,
+    `<div class="invoice-actions"><button class="button" id="print-invoice">${icon("download")}Print / Save PDF</button>${i.status === "draft" ? '<button class="button primary" id="pay-invoice">Mark as paid</button><button class="text-button danger-text" id="void-invoice">Void invoice</button>' : ""}</div>${invoiceHtml(i)}`,
     true,
   );
   $("#print-invoice").onclick = () => {
@@ -635,13 +635,13 @@ function invoiceDialog(id) {
   if ($("#pay-invoice"))
     $("#pay-invoice").onclick = () =>
       confirmDialog(
-        "Record this invoice as paid?",
-        "Only do this after you have received payment. This does not collect money.",
-        "Record payment",
+        "Mark as paid?",
+        "Do this after the money arrives.",
+        "Mark as paid",
         () => {
           const ok = mutate((s) => {
             const current = s.invoices.find((i) => i.id === id);
-            if (current.status !== "draft") throw new Error("Invoice status changed. Reopen it.");
+            if (current.status !== "draft") throw new Error("This invoice changed. Open it again.");
             current.status = "paid";
           });
           if (ok) setTimeout(() => invoiceDialog(id), 0);
@@ -652,7 +652,7 @@ function invoiceDialog(id) {
     $("#void-invoice").onclick = () =>
       confirmDialog(
         "Void this invoice?",
-        "Its time entries will become available for a new invoice. The void invoice stays in your records.",
+        "Its hours can be invoiced again. The old invoice stays in your list.",
         "Void invoice",
         () => mutate((s) => voidInvoice(s, id)),
       );
@@ -667,16 +667,16 @@ function download(name, text, type) {
 }
 function backup() {
   download(`hourmark-backup-${dayKey()}.json`, JSON.stringify(state, null, 2), "application/json");
-  toast("Backup downloaded. Keep it somewhere safe.");
+  toast("Backup downloaded.");
 }
 async function restore(file) {
   if (!file) return;
   try {
-    if (file.size > 10000000) throw new Error("Backup is too large. Maximum size is 10 MB.");
+    if (file.size > 10000000) throw new Error("This file is too large. The limit is 10 MB.");
     const restored = validateState(JSON.parse(await file.text()));
     confirmDialog(
-      "Replace this workspace?",
-      "This replaces all current records with the selected backup. Export your current data first.",
+      "Restore this backup?",
+      "This replaces everything here now. Download a backup first.",
       "Restore backup",
       () => {
         try {
@@ -688,7 +688,7 @@ async function restore(file) {
           toast("Backup restored.");
           return true;
         } catch {
-          toast("Could not write to browser storage.");
+          toast("Could not save. Your browser blocked storage.");
           return false;
         }
       },

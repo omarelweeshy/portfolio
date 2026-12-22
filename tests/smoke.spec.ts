@@ -129,6 +129,18 @@ test.describe("work index", () => {
 });
 
 test.describe("menu", () => {
+  test("steps away while you scroll down and returns when you scroll up", async ({ page }) => {
+    await page.goto("/work/docintel");
+    const header = page.locator("header.header");
+    await expect(header).toBeInViewport();
+    for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 500);
+    await expect(header).not.toBeInViewport();
+    for (let i = 0; i < 2; i++) await page.mouse.wheel(0, -300);
+    await expect(header).toBeInViewport();
+    await page.locator(".menu-toggle").click();
+    await expect(page.locator("#site-menu")).toBeVisible();
+  });
+
   test("opens, keeps focus inside, and closes with Escape", async ({ page }) => {
     await page.goto("/work");
     await page.waitForLoadState("networkidle");
@@ -169,6 +181,7 @@ test.describe("menu", () => {
     await page.waitForLoadState("networkidle");
     await page.locator(".case-media").scrollIntoViewIfNeeded();
     expect(await page.locator(".case-media video").evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    await page.mouse.wheel(0, -200); // the menu button comes back on the way up
     await page.locator(".menu-toggle").click();
     await expect(page.locator(".motion-toggle")).toHaveText("Play motion");
   });

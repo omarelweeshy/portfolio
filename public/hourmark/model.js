@@ -38,19 +38,19 @@ export function seed() {
         id: "c1",
         name: "Studio North",
         email: "accounts@example.com",
-        address: "Sample client · fictional data",
+        address: "Sample client",
       },
       {
         id: "c2",
         name: "Forma Collective",
         email: "hello@example.com",
-        address: "Sample client · fictional data",
+        address: "Sample client",
       },
       {
         id: "c3",
         name: "Evergreen Co.",
         email: "billing@example.com",
-        address: "Sample client · fictional data",
+        address: "Sample client",
       },
     ],
     projects: [
@@ -203,7 +203,7 @@ export function sample() {
 export function stopTimer(state, now = Date.now()) {
   const t = state.timer;
   if (!t) return [];
-  if (now < t.startedAt) throw new Error("Your clock changed. Restore the correct time before stopping.");
+  if (now < t.startedAt) throw new Error("Your computer clock changed. Fix it before you stop the timer.");
   const created = [];
   let cursor = t.startedAt;
   while (cursor < now) {
@@ -233,7 +233,7 @@ export function stopTimer(state, now = Date.now()) {
   return created;
 }
 export function createInvoice(state, clientId, from, to, now = dayKey()) {
-  if (from > to) throw new Error("The end date must follow the start date.");
+  if (from > to) throw new Error("The end date must be after the start date.");
   const client = state.clients.find((c) => c.id === clientId);
   if (!client) throw new Error("Choose a client.");
   const entries = state.entries.filter(
@@ -244,7 +244,7 @@ export function createInvoice(state, clientId, from, to, now = dayKey()) {
       e.date <= to &&
       state.projects.find((p) => p.id === e.projectId)?.clientId === clientId,
   );
-  if (!entries.length) throw new Error("No unbilled time for this client and date range.");
+  if (!entries.length) throw new Error("No unbilled hours for this client and these dates.");
   const max = state.invoices.reduce((n, i) => Math.max(n, i.sequence), 0);
   const invoice = {
     id: uid(),
@@ -286,7 +286,7 @@ export function csvCell(v) {
 }
 export function validateState(s) {
   const fail = () => {
-    throw new Error("This backup is invalid or uses an unsupported format.");
+    throw new Error("This file is not a Hourmark backup.");
   };
   const str = (v, max = 2000) => typeof v === "string" && v.length <= max;
   const num = (v, max) => Number.isFinite(v) && v >= 0 && v <= max;

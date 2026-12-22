@@ -4,11 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SYNC Escape Rooms, New Cairo</title>
-    <meta name="description" content="Immersive escape rooms that rebuild moments from history. A concept site with a real-time 3D scene." />
+    <meta name="description" content="Escape rooms based on moments from history. A concept site with a real-time 3D scene." />
     <meta name="theme-color" content="#0a0705" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='6' width='20' height='20' transform='rotate(45 16 16)' fill='none' stroke='%23b51a1f' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='14' r='3' fill='%23b51a1f'/%3E%3Cpath d='M14.6 15.5h2.8l1 5h-4.8z' fill='%23b51a1f'/%3E%3C/svg%3E" />
-    <script type="module" crossorigin src="/sync/assets/index-ceXjT_oW.js"></script>
-    <link rel="stylesheet" crossorigin href="/sync/assets/index-m_F-sUTm.css">
+    <script type="module" crossorigin src="/sync/assets/index-DdGLEPRx.js"></script>
+    <link rel="stylesheet" crossorigin href="/sync/assets/index-nZRtuaCR.css">
   </head>
   <body>
     <canvas id="webgl" aria-hidden="true"></canvas>
@@ -20,15 +20,15 @@
           <rect class="loader__diamond" x="25" y="25" width="70" height="70" transform="rotate(45 60 60)" />
           <path class="loader__key" d="M60 44a9 9 0 0 1 5.4 16.2L69 78H51l3.6-17.8A9 9 0 0 1 60 44z" />
         </svg>
-        <p class="loader__label"><span>Synchronising memory</span><span class="loader__pct">000</span></p>
+        <p class="loader__label"><span class="loader__state">Loading</span><span class="loader__pct">000</span></p>
         <div class="loader__bar"><span></span></div>
         <div class="gate" hidden>
           <button type="button" class="btn btn--red gate__on" data-cursor="Enter">
             <span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
             Enter with sound
           </button>
-          <button type="button" class="btn btn--ghost gate__off">Enter in silence</button>
-          <p class="gate__note mono">Best with headphones · press M to mute</p>
+          <button type="button" class="btn btn--ghost gate__off">Enter without sound</button>
+          <p class="gate__note mono">Best with headphones. Press M to mute.</p>
         </div>
       </div>
       <ol class="loader__log mono" aria-hidden="true">
@@ -37,7 +37,7 @@
         <li>&gt; lighting the lanterns</li>
         <li>&gt; locking the door</li>
       </ol>
-      <p class="loader__note mono">Real-time 3D. Best with headphones and the lights low.</p>
+      <p class="loader__note mono"></p>
     </div>
 
     <div class="cursor" aria-hidden="true">
@@ -83,13 +83,13 @@
     <main id="top">
       <!-- 1. Hero -->
       <section class="hero" data-shot="hero" data-where="Cairo · 1249" data-coords="30.0287° N · 31.2599° E">
-        <p class="kicker mono reveal-up">Immersive escape rooms · New Cairo</p>
+        <p class="kicker mono reveal-up">Escape rooms · New Cairo</p>
         <h1 class="hero__title">
           <span class="line">Step into</span>
           <span class="line"><em>a memory.</em></span>
         </h1>
         <div class="hero__foot">
-          <p class="hero__lede reveal-up">Sixty minutes. One locked door. Three moments in history rebuilt by hand, and you inside them.</p>
+          <p class="hero__lede reveal-up">Three escape rooms, each set in a real moment from history.</p>
           <div class="hero__ctas reveal-up">
             <a class="btn btn--red magnetic" href="#book" data-scroll-to>Book a room</a>
             <a class="btn btn--ghost magnetic" href="#rooms" data-scroll-to>See the rooms</a>
@@ -103,24 +103,24 @@
         <div class="idea__pin">
           <p class="label mono"><span>01</span> The idea</p>
           <p class="idea__text" data-words>
-            We don't build puzzles on walls. We rebuild moments from history, down to the dust on the table, then we lock you inside them.
+            We rebuild a moment from history, then we lock you inside it.
           </p>
         </div>
         <ul class="pillars">
           <li class="pillar">
             <span class="pillar__n mono">i.</span>
             <h3>Hand-built</h3>
-            <p>Real stone, brass and timber. No tablets on the wall, no printed props.</p>
+            <p>Real stone, brass and wood. No screens on the wall.</p>
           </li>
           <li class="pillar">
             <span class="pillar__n mono">ii.</span>
             <h3>A live game master</h3>
-            <p>Someone watches every move and steps in only when you need a nudge.</p>
+            <p>Someone follows your game and helps when you are stuck.</p>
           </li>
           <li class="pillar">
             <span class="pillar__n mono">iii.</span>
             <h3>Story first</h3>
-            <p>Every room has a beginning, a twist and exactly one way out.</p>
+            <p>Every room tells a story, with one way out.</p>
           </li>
         </ul>
       </section>
@@ -144,7 +144,7 @@
             <div class="room__body">
               <p class="room__index mono"><span>Memory 01</span><span>Cairo, 1249</span></p>
               <h3 class="room__title split">The Citadel Heist</h3>
-              <p class="room__story">In 1249 the Sultan died at war, and his widow Shajar al-Durr hid it from the army. You have one hour in the citadel vault to keep the secret, and the royal seal, out of the wrong hands.</p>
+              <p class="room__story">The Sultan is dead, and his widow Shajar al-Durr is hiding it from the army. Find the royal seal before anyone else does.</p>
               <ul class="room__meta mono">
                 <li><span>Time</span>60 min</li>
                 <li><span>Team</span>2 to 6</li>
@@ -161,7 +161,7 @@
             <div class="room__body">
               <p class="room__index mono"><span>Memory 02</span><span>Alexandria, 48 BC</span></p>
               <h3 class="room__title split">The Burning Library</h3>
-              <p class="room__story">Caesar's ships are burning in the harbour and the fire is climbing toward the scroll stores. Decide what survives, then find the way out before the smoke finds you.</p>
+              <p class="room__story">The harbour is on fire and the flames are close to the library. Save the scrolls you can, then get out.</p>
               <ul class="room__meta mono">
                 <li><span>Time</span>75 min</li>
                 <li><span>Team</span>3 to 6</li>
@@ -178,7 +178,7 @@
             <div class="room__body">
               <p class="room__index mono"><span>Memory 03</span><span>Samarkand, 1449</span></p>
               <h3 class="room__title split">The Observatory</h3>
-              <p class="room__story">Ulugh Beg is dead and his observatory is next. Copy his star catalogue before dawn, with brass instruments, candlelight and the sky through one stone window.</p>
+              <p class="room__story">Ulugh Beg is dead and his observatory is next. Copy his star map before sunrise.</p>
               <ul class="room__meta mono">
                 <li><span>Time</span>60 min</li>
                 <li><span>Team</span>2 to 5</li>
@@ -195,7 +195,7 @@
       <section class="door" data-shot="door" data-hold="0.4" data-where="New Cairo · Today" data-coords="30.0074° N · 31.4913° E">
         <div class="door__sticky">
           <h2 class="door__a split">One door.</h2>
-          <p class="door__note">No phones, no screens, no second chances. When it locks, the memory starts. When it opens, you made it.</p>
+          <p class="door__note">When it locks, the game starts. When it opens, you made it.</p>
           <h2 class="door__b split"><em>Sixty minutes.</em></h2>
         </div>
       </section>
@@ -203,7 +203,7 @@
       <!-- 5. Sync transition: the door opens, the frame dissolves to white -->
       <section class="sync" data-shot="sync" aria-label="Transition">
         <div class="sync__sticky">
-          <p class="sync__text mono">Memory synchronised</p>
+          <p class="sync__text mono">Ready</p>
         </div>
       </section>
 
@@ -216,22 +216,22 @@
           <li class="step">
             <span class="step__n mono">01</span>
             <h3>Book</h3>
-            <p>Pick a room and a time, then confirm on WhatsApp. Teams of two to six.</p>
+            <p>Pick a room and a time, then confirm on WhatsApp.</p>
           </li>
           <li class="step">
             <span class="step__n mono">02</span>
             <h3>Brief</h3>
-            <p>Arrive fifteen minutes early. Your game master sets the scene and takes your phones.</p>
+            <p>Come fifteen minutes early. We tell you the story and keep your phones.</p>
           </li>
           <li class="step">
             <span class="step__n mono">03</span>
             <h3>Sync</h3>
-            <p>Lights down, door locked, timer on. Hints come through the room itself.</p>
+            <p>The door locks and the timer starts. Ask for a hint any time.</p>
           </li>
           <li class="step">
             <span class="step__n mono">04</span>
             <h3>Escape</h3>
-            <p>Get out in time and your team goes on the record wall. Photo either way.</p>
+            <p>Get out in time and your team goes on the wall.</p>
           </li>
         </ol>
       </section>
@@ -241,7 +241,7 @@
         <div class="book__intro">
           <p class="label mono"><span>04</span> Book</p>
           <h2 class="split">Choose your<br /><em>memory.</em></h2>
-          <p class="book__lede">Pick a room, a day and a time. Your request opens in WhatsApp with everything filled in, and the team confirms it there.</p>
+          <p class="book__lede">Your request opens in WhatsApp, ready to send.</p>
         </div>
 
         <form class="booker" novalidate>
@@ -273,7 +273,7 @@
               <div><dt class="mono">Total</dt><dd class="booker__total"><span data-sum="total">0</span> <small>EGP</small></dd></div>
             </dl>
             <button type="submit" class="btn btn--red btn--wide magnetic" data-cursor="Send">Request on WhatsApp</button>
-            <p class="booker__fine">Concept site: the button opens WhatsApp with your request as a message for you to send. Nothing is booked or charged here.</p>
+            <p class="booker__fine">This is a concept site. Nothing is booked or charged.</p>
           </div>
         </form>
       </section>
@@ -301,23 +301,23 @@
           <p class="label mono"><span>06</span> Questions</p>
           <details>
             <summary>Are we actually locked in?</summary>
-            <div><p>No. The exit door can always be opened from inside and there is an emergency button in every room. The game master can stop the game at any moment.</p></div>
+            <div><p>No. You can open the exit from inside at any time, and every room has an emergency button.</p></div>
           </details>
           <details>
             <summary>Is it scary?</summary>
-            <div><p>It is atmospheric, not horror. Low light, real fire effects (safe ones) and sound, but nothing jumps out at you.</p></div>
+            <div><p>No. It is dark and dramatic, but nothing jumps out at you.</p></div>
           </details>
           <details>
             <summary>How old do players need to be?</summary>
-            <div><p>Twelve and up. Players under sixteen need an adult on the team.</p></div>
+            <div><p>Twelve and up. Under sixteen, bring an adult.</p></div>
           </details>
           <details>
             <summary>Do you host company team building?</summary>
-            <div><p>Yes. Run two rooms side by side for up to twelve people, with a debrief afterwards on how each team communicated.</p></div>
+            <div><p>Yes. Two rooms can run together, for up to twelve people.</p></div>
           </details>
           <details>
             <summary>Where are you?</summary>
-            <div><p>Fifth Settlement, New Cairo, five minutes from the 90th Street. Parking on site. (This is a concept venue.)</p></div>
+            <div><p>Fifth Settlement, New Cairo. This is a concept, so the place is not real.</p></div>
           </details>
         </div>
       </section>
@@ -346,7 +346,7 @@
           <p>3D models, textures and HDRI: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0)<br />Concept, design and build: <a href="https://omarelweeshy.vercel.app" target="_blank" rel="noopener">Omar Ashraf</a></p>
         </div>
       </div>
-      <p class="footer__fine">SYNC is a fictional venue made as a design concept. Prices, availability and records are sample data. Not affiliated with any game or film studio.</p>
+      <p class="footer__fine">SYNC is a concept, not a real venue. Prices, times and records are samples. Not connected to any game or film studio.</p>
     </footer>
 
   </body>
