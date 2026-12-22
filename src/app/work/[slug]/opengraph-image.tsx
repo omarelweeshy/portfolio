@@ -26,7 +26,6 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
         </div>
         {photo && (
           <div style={{ display: "flex", width: 640, height: "100%", overflow: "hidden", borderLeft: `6px solid ${project.tone}` }}>
-            {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
             <img src={photo} width={1008} height={630} />
           </div>
         )}

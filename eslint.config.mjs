@@ -24,6 +24,11 @@ const eslintConfig = defineConfig([
     "test-results/**",
     ".lighthouseci/**",
   ]),
+  {
+    // next/og draws plain <img> tags. The rule already skips these files on Linux, but not on Windows.
+    files: ["**/opengraph-image.tsx"],
+    rules: { "@next/next/no-img-element": "off", "jsx-a11y/alt-text": "off" },
+  },
 ]);
 
 export default eslintConfig;
