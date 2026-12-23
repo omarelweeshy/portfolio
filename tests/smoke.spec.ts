@@ -226,7 +226,7 @@ test("per-prospect links serve the demo without shadowing its files", async ({ r
   const icon = await request.get("/sirab/favicon.svg");
   expect(icon.headers()["content-type"]).toContain("image/svg");
   const sirab = await request.get("/sirab/some-prospect");
-  expect(sirab.headers()["content-security-policy"]).toBe("frame-ancestors 'self'");
+  expect(sirab.headers()["content-security-policy"]).toContain("frame-ancestors 'self'");
 });
 
 test("BOUNTY concept site and its car model are served at /bounty", async ({ request }) => {
@@ -249,5 +249,30 @@ test("unknown routes return 404", async ({ request }) => {
     const res = await request.get(path);
     expect(res.status(), path).toBe(404);
     expect(await res.text()).toContain("Off the");
+  }
+});
+
+test.describe("script blocking", () => {
+  for (const path of ["/", "/work", "/sirab", "/sync", "/bounty", "/hourmark"]) {
+    test(`${path} stops a script from another site`, async ({ page }) => {
+      const res = await page.goto(path, { waitUntil: "domcontentloaded" });
+      const headers = res?.headers() ?? {};
+      expect(headers["x-frame-options"]).toBe("SAMEORIGIN");
+      expect(headers["x-content-type-options"]).toBe("nosniff");
+      // Two policies on one page would both apply and could block the page's own files.
+      expect(headers["content-security-policy"]?.match(/default-src/g)).toHaveLength(1);
+      const blocked = await page.evaluate(
+        () =>
+          new Promise<string>((resolve) => {
+            document.addEventListener("securitypolicyviolation", (e) => {
+              if (e.blockedURI.startsWith("https://example.com")) resolve(e.effectiveDirective);
+            });
+            const script = document.createElement("script");
+            script.src = "https://example.com/x.js";
+            document.head.append(script);
+          }),
+      );
+      expect(blocked).toBe("script-src-elem");
+    });
   }
 });
