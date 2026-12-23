@@ -15,8 +15,9 @@ export const siteUrl = "https://omarelweeshy.vercel.app";
 export const statement =
   "I automate routine work, forecast what comes next and make long documents easy to search. A person always has the last word.";
 
-/** "image" uses a real screenshot; the others are drawn in code and labelled "Illustration". */
-export type Visual = "image" | "receptionist" | "vision";
+/** "image" uses a real screenshot; "forecast" draws the project's own output; the others are drawings, labelled "Illustration". */
+export type Visual = "image" | "forecast" | "receptionist" | "vision";
+export const isDrawing = ({ visual }: { visual: Visual }) => visual === "receptionist" || visual === "vision";
 
 export type Kind = "ai" | "automation" | "3d";
 export const kinds: { id: Kind; label: string }[] = [
@@ -38,7 +39,7 @@ export type Project = {
   summary: string;
   stack: string[];
   status: string;
-  /** Accent colour of the project's own page. */
+  /** Colour of the light on the project's own page. All from one evening sky, equally bright. */
   tone: string;
   visual: Visual;
   image?: string;
@@ -72,7 +73,7 @@ export const projects: Project[] = [
     summary: "Question answering over PDFs, Word files and text. Every answer shows its source, and it can run on your own machine.",
     stack: ["Python", "FastAPI", "PostgreSQL", "pgvector", "Ollama", "Next.js"],
     status: "Live demo, sample documents",
-    tone: "#3ec9d6",
+    tone: "#9dbbf2",
     visual: "image",
     image: "/work/docintel-1.jpg",
     video: "/work/docintel.mp4",
@@ -119,7 +120,7 @@ export const projects: Project[] = [
     summary: "Reads new enquiries, scores them and drafts a reply. Nothing is sent until a person approves it.",
     stack: ["Next.js", "FastAPI", "PostgreSQL", "n8n", "Docker"],
     status: "Live demo, fictional data",
-    tone: "#5cc99b",
+    tone: "#f4a392",
     visual: "image",
     image: "/work/clientflow.jpg",
     video: "/work/clientflow.mp4",
@@ -168,9 +169,9 @@ export const projects: Project[] = [
     summary: "A proof of concept for daily donation forecasting, with a dashboard in Arabic and English.",
     stack: ["Python", "XGBoost", "Streamlit", "Pandas"],
     status: "Proof of concept, synthetic data",
-    tone: "#d3f36b",
-    visual: "image",
-    image: "/work/forecast.jpg",
+    tone: "#f4a672",
+    visual: "forecast",
+    image: "/work/forecast-days.jpg",
     repo: "https://github.com/omarelweeshy/donations-forecast",
     featured: true,
     study: {
@@ -178,14 +179,14 @@ export const projects: Project[] = [
       approach: "The model learns from the calendar and recent days, then adjusts to the current season. Every forecast shows a range.",
       steps: [
         { title: "Load", body: "Daily history from your file, or the sample data." },
-        { title: "Describe", body: "30 features per day, such as recent values and season." },
+        { title: "Describe", body: "25 features per day, such as recent values and season." },
         { title: "Predict", body: "XGBoost gives the forecast, with extra handling for Ramadan." },
         { title: "Update", body: "Money received so far updates the end-of-day estimate." },
         { title: "Check", body: "The last 14 days are held back to test the model." },
       ],
       numbers: [
-        { value: "30", label: "features per day" },
-        { value: "14", label: "days held back for testing" },
+        { value: "17%", label: "average miss on the 14 test days, sample data" },
+        { value: "25", label: "features per day" },
         { value: "2", label: "languages, Arabic and English" },
       ],
       real: [
@@ -194,13 +195,11 @@ export const projects: Project[] = [
       ],
       limits: [
         "This is a proof of concept. All amounts are synthetic.",
+        "Ramadan is still its weak spot.",
         "There is no hosted demo.",
         "The AI assistant needs your own API key.",
       ],
-      shots: [
-        { src: "/work/forecast-1.jpg", alt: "Today's forecast, yesterday's result and the projected end of day" },
-        { src: "/work/forecast-3.jpg", alt: "The same dashboard in Arabic, laid out right to left" },
-      ],
+      shots: [],
     },
   },
   {
@@ -213,7 +212,7 @@ export const projects: Project[] = [
     summary: "An assistant for clinics, salons and property offices. It answers, books, and hands over to a person when needed.",
     stack: ["Python", "LiveKit", "Claude", "ElevenLabs", "FastAPI"],
     status: "Working prototype, not public",
-    tone: "#a5b8ff",
+    tone: "#b3b3f6",
     visual: "receptionist",
     featured: true,
     study: {
@@ -253,7 +252,7 @@ export const projects: Project[] = [
     summary: "A concept site for a desert expedition company, with moving dunes, a route map and live sound.",
     stack: ["TypeScript", "WebGL / GLSL", "Web Audio", "GSAP", "Vite"],
     status: "Concept site, fictional brand",
-    tone: "#f0a764",
+    tone: "#ebb678",
     visual: "image",
     image: "/work/sirab.jpg",
     video: "/work/sirab.mp4",
@@ -303,7 +302,7 @@ export const projects: Project[] = [
     summary: "Build a car in 3D, print its wanted poster, then outrun the police through a generated city.",
     stack: ["TypeScript", "three.js", "GLSL", "Web Audio", "GSAP"],
     status: "Concept, playable in the browser",
-    tone: "#f5b02e",
+    tone: "#edba6f",
     visual: "image",
     image: "/work/bounty.jpg",
     video: "/work/bounty.mp4",
@@ -352,7 +351,7 @@ export const projects: Project[] = [
     summary: "Reads public certificate logs, scores the lookalikes and leaves a short list for a person to review. Nasb is Arabic for fraud.",
     stack: ["Python", "Certificate Transparency", "SQLite", "RDAP", "STIX 2.1"],
     status: "Open source, early version",
-    tone: "#e78fc0",
+    tone: "#eca1bc",
     visual: "image",
     image: "/work/nasb-watch-1.jpg",
     repo: "https://github.com/omarelweeshy/nasb-watch",
@@ -400,7 +399,7 @@ export const projects: Project[] = [
     summary: "Checks a website, keeps the evidence, and turns approved findings into a report and proposal.",
     stack: ["TypeScript", "Playwright", "PostgreSQL", "Redis", "Docker"],
     status: "Live demo, recorded evidence",
-    tone: "#b4cf9c",
+    tone: "#d2aade",
     visual: "image",
     image: "/work/auditcraft.jpg",
     video: "/work/auditcraft.mp4",
@@ -448,7 +447,7 @@ export const projects: Project[] = [
     summary: "A concept site for an escape room venue. The 3D room changes as you scroll.",
     stack: ["TypeScript", "three.js", "GLSL", "Web Audio", "GSAP"],
     status: "Concept site, fictional venue",
-    tone: "#e8bd6d",
+    tone: "#efae75",
     visual: "image",
     image: "/work/sync.jpg",
     video: "/work/sync.mp4",
@@ -496,7 +495,7 @@ export const projects: Project[] = [
     summary: "Time tracking and invoicing for one person. No account, and your data stays in your browser.",
     stack: ["JavaScript", "HTML / CSS", "Local storage"],
     status: "Live app, sample data",
-    tone: "#ff8a66",
+    tone: "#f4a485",
     visual: "image",
     image: "/work/hourmark.jpg",
     video: "/work/hourmark.mp4",
@@ -543,7 +542,7 @@ export const projects: Project[] = [
     summary: "Skin image classification with DenseNet201. 94.6% test accuracy. Research, not a medical tool.",
     stack: ["TensorFlow", "Keras", "DenseNet201", "Flutter"],
     status: "Graduation research",
-    tone: "#ff9d85",
+    tone: "#f4a0a5",
     visual: "vision",
     repo: "https://github.com/omarelweeshy/AI-Dermatology-DenseNet201",
     study: {

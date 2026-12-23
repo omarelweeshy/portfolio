@@ -10,6 +10,7 @@ import "./globals.css";
 import "./styles/chrome.css";
 import "./styles/work.css";
 import "./styles/case.css";
+import "./styles/chart.css";
 import "./styles/world.css";
 
 const sans = Inter_Tight({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: "#0c0c0b" };
+export const viewport: Viewport = { themeColor: "#0e0b10" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

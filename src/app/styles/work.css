@@ -17,6 +17,18 @@
 .project-video.is-playing {
   opacity: 1;
 }
+/* The evening light falls on every picture in a list. On its own page a project shows its true colours. */
+:is(.project-media, .index-thumb, .index-pic, .work-fan > span, .menu-preview)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 1;
+  scale: 1;
+  background: linear-gradient(160deg, #fff1e2, #ecc8b4);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
 .art-tag {
   position: absolute;
   bottom: 16px;
@@ -24,8 +36,8 @@
   z-index: 1;
   padding: 7px 12px;
   border-radius: 99px;
-  background: rgba(12, 12, 11, 0.82);
-  color: #edebe4;
+  background: rgba(14, 11, 16, 0.82);
+  color: var(--fg);
   font-size: 13px;
   line-height: 1.2;
 }
@@ -42,8 +54,8 @@
   animation-play-state: paused;
 }
 .art-vision {
-  background: #14161a;
-  color: #edebe4;
+  background: #1d141f;
+  color: var(--fg);
 }
 .art-grid {
   position: absolute;
@@ -56,7 +68,7 @@
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: rgba(237, 235, 228, 0.25);
+  background: rgba(243, 231, 218, 0.25);
 }
 .art-scan {
   position: absolute;
@@ -66,15 +78,15 @@
   aspect-ratio: 1;
   border-radius: 50%;
   translate: -50% -50%;
-  background: radial-gradient(circle, rgba(255, 91, 46, 0.55), rgba(255, 91, 46, 0.08) 55%, transparent 70%);
-  border: 1px solid rgba(255, 91, 46, 0.6);
+  background: radial-gradient(circle, rgba(246, 152, 93, 0.55), rgba(246, 152, 93, 0.08) 55%, transparent 70%);
+  border: 1px solid rgba(246, 152, 93, 0.6);
   animation: scan 7s ease-in-out infinite;
 }
 .art-scan::before,
 .art-scan::after {
   content: "";
   position: absolute;
-  background: rgba(255, 91, 46, 0.7);
+  background: rgba(246, 152, 93, 0.7);
 }
 .art-scan::before {
   left: 50%;
@@ -110,13 +122,13 @@
   font-weight: 500;
   letter-spacing: -0.06em;
   line-height: 0.9;
-  color: #ff9d85;
+  color: #f4a0a5;
 }
 .art-chat {
   display: grid;
   place-items: center;
-  background: #12141f;
-  color: #edebe4;
+  background: #191524;
+  color: var(--fg);
 }
 .art-wave {
   position: absolute;
@@ -130,7 +142,7 @@
   flex: 1;
   height: var(--h);
   border-radius: 99px;
-  background: #a5b8ff;
+  background: #b3b3f6;
   opacity: 0.16;
   animation: speak 1.6s var(--d) ease-in-out infinite alternate;
 }
@@ -153,14 +165,14 @@
   max-width: 78%;
   padding: 0.55em 0.95em;
   border-radius: 1em 1em 1em 0.25em;
-  background: #a5b8ff;
-  color: #12141f;
+  background: #b3b3f6;
+  color: #191524;
 }
 .art-talk .is-caller {
   justify-self: start;
   border-radius: 1em 1em 0.25em 1em;
-  background: #262a3d;
-  color: #edebe4;
+  background: #332b46;
+  color: var(--fg);
 }
 
 /* ─── Gallery on the home page ───────────────────────────────────────── */
@@ -204,7 +216,7 @@
   position: relative;
   display: block;
   overflow: hidden;
-  background: #1a1a18;
+  background: var(--plum);
   min-height: 0;
   border-radius: 4px;
 }
@@ -228,8 +240,8 @@
   top: 16px;
   padding: 7px 12px;
   border-radius: 99px;
-  background: rgba(12, 12, 11, 0.82);
-  color: #edebe4;
+  background: rgba(14, 11, 16, 0.82);
+  color: var(--fg);
   font-size: 13px;
   line-height: 1.2;
 }
@@ -246,7 +258,7 @@
   z-index: 1;
   grid-column: 1 / -1;
   justify-self: start;
-  margin-top: -0.66em;
+  margin-top: 0.14em;
   font-size: clamp(44px, min(7.4vw, 13svh), 136px);
   font-weight: 500;
   letter-spacing: -0.055em;
@@ -293,7 +305,7 @@
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border-radius: 6px;
-  background: #1a1a18;
+  background: var(--plum);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
   transform: translateY(-50%) rotate(calc((var(--i) - 1.5) * 6deg));
   transition: transform 0.8s var(--ease);
@@ -361,7 +373,7 @@
     aspect-ratio: 16 / 10;
   }
   .project h3 {
-    margin-top: -0.5em;
+    margin-top: 0.12em;
   }
   .work-fan {
     flex: none;
@@ -397,8 +409,19 @@
 
 /* ─── All projects ───────────────────────────────────────────────────── */
 .index-page {
+  position: relative;
   min-height: 100svh;
   padding: 120px var(--gutter) clamp(96px, 12vw, 180px);
+}
+.index-page > :not(.index-sky) {
+  position: relative;
+}
+.index-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100svh, 62vw);
+  min-height: 560px;
+  mask-image: linear-gradient(#000 45%, transparent);
 }
 .index-title {
   font-size: clamp(110px, 27vw, 460px);
@@ -496,7 +519,7 @@
   inset: 0;
   overflow: hidden;
   border-radius: 6px;
-  background: #1a1a18;
+  background: var(--plum);
   clip-path: inset(50% 0 50% 0 round 6px);
   transition: clip-path 0.6s var(--ease);
 }
@@ -510,7 +533,7 @@
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-radius: 6px;
-  background: #1a1a18;
+  background: var(--plum);
 }
 /* The server cannot know the screen, so it sends the thumbnails and a computer never shows them. */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {

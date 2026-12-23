@@ -29,7 +29,7 @@ export default function Statement() {
 
   return (
     <section className="statement section" ref={root} aria-label="Introduction">
-      <span className="label">(Intro)</span>
+      <span className="label">Intro</span>
       <p className="statement-text">
         <span className="sr-only">{statement}</span>
         <span className="statement-indent" aria-hidden="true" />

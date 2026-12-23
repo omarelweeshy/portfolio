@@ -16,7 +16,8 @@ A motion-led portfolio built with Next.js 16, React 19, GSAP (ScrollTrigger, Spl
 
 - **Between pages:** React `<ViewTransition>`. Links carry a type (`nav-forward`, `nav-back`, `nav-morph`, set by `TLink`), and `src/app/styles/chrome.css` decides what each one looks like. `nav-morph` carries the project's picture into its page.
 - **On the page:** GSAP scroll effects live in the component they belong to; shared reveals use `data-split` and `data-reveal`.
-- **Background:** `ShaderField` draws contour lines in raw WebGL, in the project's colour. The shader compiles after the page settles, pauses offscreen, lowers its resolution on slow graphics chips, and falls back to a gradient.
+- **Background:** `Sea` draws the same dusk as the home page in raw WebGL: sky, hills, water and a sun that moves as you scroll, in the project's colour. It starts in a pause between scrolls, stops offscreen, lowers its resolution on slow graphics chips and falls back to a gradient.
+- **Forecast graph:** `ForecastChart` draws the donation project's own output on its sample data (`src/lib/forecast.json`). The 3D scene builds its wall of light from the same numbers.
 - **Clips** are short silent recordings of the running projects. They play only while on screen, and never when the visitor asked to save data.
 
 ## Accessibility

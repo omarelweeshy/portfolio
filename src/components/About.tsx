@@ -5,7 +5,7 @@ export default function About() {
   return (
     <section className="about section" id="about" aria-labelledby="about-title">
       <div className="about-grid">
-        <span className="label">(About)</span>
+        <span className="label">About</span>
         <div className="about-copy">
           <h2 id="about-title" className="display" data-split>
             I build things <em>people use.</em>
@@ -28,7 +28,7 @@ export default function About() {
       </div>
 
       <div className="experience">
-        <span className="label">(Experience)</span>
+        <span className="label">Experience</span>
         <div>
           <ul>
             {experience.map((e) => (

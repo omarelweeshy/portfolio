@@ -15,18 +15,18 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
     : null;
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: "#0c0c0b", color: "#edebe4", fontFamily: "sans-serif" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#0e0b10", backgroundImage: "linear-gradient(160deg, #191320 0%, #3c222e 62%, #6e3f3f 100%)", color: "#f3e7da", fontFamily: "sans-serif" }}>
         <div style={{ width: photo ? 560 : 1200, height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 56 }}>
           <span style={{ fontSize: 24, color: project.tone }}>{project.category}</span>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <span style={{ fontSize: photo ? 76 : 120, fontWeight: 700, lineHeight: 0.95, letterSpacing: -4 }}>{project.name}</span>
-            <span style={{ fontSize: 28, lineHeight: 1.3, marginTop: 28, color: "#b9b6ad" }}>{project.tagline}</span>
+            <span style={{ fontSize: 28, lineHeight: 1.3, marginTop: 28, color: "#d9c6c0" }}>{project.tagline}</span>
           </div>
           <span style={{ fontSize: 24 }}>Omar Ashraf</span>
         </div>
         {photo && (
           <div style={{ display: "flex", width: 640, height: "100%", overflow: "hidden", borderLeft: `6px solid ${project.tone}` }}>
-            <img src={photo} width={1008} height={630} />
+            <img src={photo} width={1008} height={630} style={{ marginLeft: -184 }} />
           </div>
         )}
       </div>

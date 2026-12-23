@@ -3,13 +3,17 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import type { Project } from "@/lib/content";
 import { WORLD_MEDIA, motionStore, worldOk } from "@/lib/motion";
+import { ForecastChart } from "./ForecastChart";
 
 /** Drawings move only while they are on screen. */
 function useLive() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current!;
-    const io = new IntersectionObserver(([entry]) => el.classList.toggle("is-live", entry.isIntersecting));
+    const io = new IntersectionObserver(([entry]) => {
+      el.classList.toggle("is-live", entry.isIntersecting);
+      if (entry.isIntersecting) el.classList.add("is-seen");
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -56,7 +60,21 @@ function Receptionist() {
   );
 }
 
-type Props = { project: Project; sizes?: string; priority?: boolean };
+function Forecast({ live }: { live?: boolean }) {
+  const ref = useLive();
+  return (
+    <div className="art art-forecast" ref={ref}>
+      <ForecastChart live={live} />
+    </div>
+  );
+}
+
+type Props = {
+  project: Project;
+  sizes?: string;
+  /** The one big picture on a project's own page. */
+  priority?: boolean;
+};
 
 /** A project's picture. If it has a clip, the clip fades in while the picture is on screen. */
 export default function ProjectVisual({ project, sizes = "(min-width: 1024px) 70vw, 100vw", priority }: Props) {
@@ -92,6 +110,7 @@ export default function ProjectVisual({ project, sizes = "(min-width: 1024px) 70
   }, []);
 
   if (project.visual === "receptionist") return <Receptionist />;
+  if (project.visual === "forecast") return <Forecast live={priority} />;
   if (project.visual === "vision" || !project.image) return <Vision />;
   return (
     <>

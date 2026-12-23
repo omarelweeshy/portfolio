@@ -1,37 +1,10 @@
-"use client";
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import { ScrollTrigger } from "@/lib/motion";
 import { services } from "@/lib/content";
 
 export default function Services() {
-  const root = useRef<HTMLElement>(null);
-
-  useGSAP(
-    () => {
-      // The whole page shifts to a light palette while this section is in view.
-      const html = document.documentElement;
-      const st = ScrollTrigger.create({
-        trigger: root.current,
-        start: "top 55%",
-        end: "bottom 45%",
-        onToggle: (self) => {
-          if (self.isActive) html.dataset.theme = "light";
-          else delete html.dataset.theme;
-        },
-      });
-      return () => {
-        st.kill();
-        delete html.dataset.theme;
-      };
-    },
-    { scope: root },
-  );
-
   return (
-    <section className="services section" id="services" ref={root} aria-labelledby="services-title">
+    <section className="services section" id="services" aria-labelledby="services-title">
       <div className="services-head">
-        <span className="label">(Services)</span>
+        <span className="label">Services</span>
         <h2 id="services-title" className="display" data-split>
           What I can <em>build</em> for you
         </h2>

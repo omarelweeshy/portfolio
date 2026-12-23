@@ -69,7 +69,7 @@ export default function World({ children }: { children: React.ReactNode }) {
         if (dead) return;
         const screens = homeOrder.map((slug) => {
           const p = projects.find((x) => x.slug === slug)!;
-          return { slug, tone: p.tone, image: p.image, video: p.video, skip: skip[slug], bars: p.visual === "receptionist" };
+          return { slug, tone: p.tone, image: p.image, video: p.video, skip: skip[slug], kind: p.visual === "receptionist" ? ("bars" as const) : p.visual === "forecast" ? ("ridge" as const) : undefined };
         });
         // If the graphics driver refuses, this throws and the page stays with its ordinary pictures.
         const s = await createWorld(

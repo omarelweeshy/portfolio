@@ -2,28 +2,23 @@
 import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import { profile } from "@/lib/content";
-import { ScrollTrigger, scrollToTarget } from "@/lib/motion";
+import { gsap, prefersReducedMotion, scrollToTarget } from "@/lib/motion";
 import LocalTime from "./LocalTime";
 import Magnetic from "./Magnetic";
 import Roll from "./Roll";
+import Sea from "./Sea";
 
 export default function Contact() {
-  const [copied, setCopied] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const [copied, setCopied] = useState(false);
 
-  // The blended header turns cyan on orange, so switch it to plain ink over this section.
-  useGSAP(() => {
-    const html = document.documentElement;
-    const st = ScrollTrigger.create({
-      trigger: root.current,
-      start: "top 40px",
-      onToggle: (self) => html.classList.toggle("header-on-accent", self.isActive),
-    });
-    return () => {
-      st.kill();
-      html.classList.remove("header-on-accent");
-    };
-  });
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      gsap.fromTo(".contact-dawn", { opacity: 1 }, { opacity: 0, ease: "power1.in", scrollTrigger: { trigger: root.current, start: "top bottom", end: "top 25%", scrub: true } });
+    },
+    { scope: root },
+  );
 
   const copy = async () => {
     try {
@@ -36,10 +31,12 @@ export default function Contact() {
   };
 
   return (
-    <div className="contact-clip" id="contact" ref={root}>
+    <div className="contact-clip" id="contact" ref={root} data-sea>
       <footer className="contact" aria-labelledby="contact-title">
+        {/* First light: the sun comes up as this screen does. */}
+        <Sea tone="#ffa766" from={[0.8, -0.08]} to={[0.76, 0.34]} tall={[[0.74, -0.08], [0.7, 0.8]]} horizon={0.4} stars={0.6} />
         <div className="contact-top">
-          <span className="label">(Contact)</span>
+          <span className="label">Contact</span>
           <span className="hero-status">
             <i /> Taking on new projects
           </span>
@@ -87,6 +84,7 @@ export default function Contact() {
           </nav>
         </div>
       </footer>
+      <span className="contact-dawn" aria-hidden="true" />
     </div>
   );
 }

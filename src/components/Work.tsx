@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap, WORLD_MEDIA, worldOk } from "@/lib/motion";
 import { homeOrder } from "@/lib/order";
-import { projects } from "@/lib/content";
+import { isDrawing, projects } from "@/lib/content";
 import Morph from "./Morph";
 import ProjectVisual from "./ProjectVisual";
 import Roll from "./Roll";
@@ -132,12 +132,17 @@ export default function Work() {
                   </div>
                 </Morph>
               </TLink>
-              {p.visual !== "image" && <span className="art-tag">Illustration</span>}
+              {isDrawing(p) && <span className="art-tag">Illustration</span>}
               <span className="project-status">{p.status}</span>
             </div>
             <div className="project-info">
               <h3 id={`${p.slug}-title`}>{p.name}</h3>
               <p>{p.tagline}</p>
+              {p.visual === "forecast" && (
+                <p className="project-key">
+                  <span>Last 60 days</span> <span>Next 30, with the range</span>
+                </p>
+              )}
               <div className="project-links">
                 <TLink href={`/work/${p.slug}`} move="morph" aria-label={`${p.name}: how it works`}>
                   <Roll>How it works</Roll>

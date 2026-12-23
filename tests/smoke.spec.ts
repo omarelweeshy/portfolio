@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { profile, projects } from "../src/lib/content";
+import { isDrawing, profile, projects } from "../src/lib/content";
 
 function watchErrors(page: Page) {
   const errors: string[] = [];
@@ -30,7 +30,7 @@ test.describe("home page", () => {
       await expect(card.locator(`a[href="/work/${p.slug}"]`).first()).toBeAttached();
       await expect(card).toContainText(p.status);
       if (p.demo) await expect(card.locator(`a[href="${p.demo}"]`)).toBeAttached();
-      await expect(card.locator(".art-tag")).toHaveCount(p.visual === "image" ? 0 : 1);
+      await expect(card.locator(".art-tag")).toHaveCount(isDrawing(p) ? 1 : 0);
     }
     await expect(page.locator('.work-outro[href="/work"]')).toBeAttached();
   });
@@ -84,7 +84,7 @@ test.describe("project pages", () => {
       // Private repos have no source link rather than a dead one.
       if (p.repo) await expect(page.locator(`.case-hero a[href="${p.repo}"]`)).toBeAttached();
       else await expect(page.getByText("Read the code")).toHaveCount(0);
-      await expect(page.locator(".case-media .art-tag")).toHaveCount(p.visual === "image" ? 0 : 1);
+      await expect(page.locator(".case-media .art-tag")).toHaveCount(isDrawing(p) ? 1 : 0);
       expect(await sideways(page)).toBeLessThanOrEqual(1);
       expect(errors).toEqual([]);
     });

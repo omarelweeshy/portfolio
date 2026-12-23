@@ -20,6 +20,7 @@ export default function Reveals() {
             splits.push(
               SplitText.create(el, {
                 type: "lines",
+                linesClass: "line",
                 mask: "lines",
                 autoSplit: true,
                 onSplit: (self) =>

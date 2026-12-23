@@ -4,12 +4,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap, onIntroDone, prefersReducedMotion, SplitText } from "@/lib/motion";
-import { nextProject, previousProject, type Project } from "@/lib/content";
+import { isDrawing, nextProject, previousProject, type Project } from "@/lib/content";
+import { ForecastTest } from "./ForecastChart";
 import Magnetic from "./Magnetic";
 import Morph from "./Morph";
 import ProjectVisual from "./ProjectVisual";
 import Roll from "./Roll";
-import ShaderField from "./ShaderField";
+import Sea from "./Sea";
 import TLink from "./TLink";
 
 // Capitals are wider, so each one counts as a letter and a quarter.
@@ -91,7 +92,7 @@ export default function CaseStudy({ project }: { project: Project }) {
   return (
     <article className="case" ref={root} style={{ "--tone": project.tone, "--l": longestWord(project.name) } as React.CSSProperties}>
       <header className="case-hero">
-        <ShaderField className="case-field" accent={project.tone} />
+        <Sea className="case-field" tone={project.tone} from={[0.91, 0.5]} to={[0.86, 0.04]} tall={[[0.76, 0.95], [0.72, 0.1]]} />
         <div className="case-top js-hide">
           <TLink className="case-back case-rise" href="/work" move="back">
             <Roll>← All work</Roll>
@@ -127,7 +128,7 @@ export default function CaseStudy({ project }: { project: Project }) {
         <Morph slug={project.slug}>
           <div className="case-media">
             <ProjectVisual project={project} sizes="100vw" priority />
-            {project.visual !== "image" && <span className="art-tag">Illustration</span>}
+            {isDrawing(project) && <span className="art-tag">Illustration</span>}
           </div>
         </Morph>
       </div>
@@ -181,6 +182,7 @@ export default function CaseStudy({ project }: { project: Project }) {
         </dl>
       </section>
 
+      {project.visual === "forecast" && <ForecastTest />}
       {study.shots.length > 0 && (
         <section className={`case-shots section has-${study.shots.length}`} aria-label={`${project.name} screens`}>
           {study.shots.map((shot) => (

@@ -119,7 +119,7 @@ export default function Header() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className={["header", (open || covered) && "is-on-accent", (condensed || open || covered) && "is-condensed", away && !open && !covered && "is-away"].filter(Boolean).join(" ")}>
+      <header className={["header", (open || covered) && "is-over-menu", (condensed || open || covered) && "is-condensed", away && !open && !covered && "is-away"].filter(Boolean).join(" ")}>
         <TLink className="header-mark" href="/" move={open ? "none" : "back"} onClick={() => pick("/")} aria-label="Omar Ashraf, home">
           <Roll>Omar Ashraf</Roll>
           <sup>©</sup>

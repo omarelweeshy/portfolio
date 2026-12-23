@@ -85,6 +85,8 @@ export const screenShader = {
     float open=smoothstep(0.,.9,uOn);
     float gate=smoothstep(open*.52+.004,open*.52-.004,abs(vUv.y-.5));
     vec3 t=pow(texture2D(uMap,vUv).rgb,vec3(2.2));
+    // A little of the evening on every screen, so a white dashboard and a dark game belong to one place.
+    t=mix(vec3(dot(t,vec3(.2126,.7152,.0722))),t,.86)*vec3(1.04,.955,.87);
     vec3 c=t*mix(.035,.5,gate*uOn)+uTone*exp(-abs(abs(vUv.y-.5)-open*.52)*90.)*(1.-uOn)*step(.02,uOn)*1.6;
     c+=(uTone*.004+haze(reflect(v,vN))*.12)*(1.-uOn);
     c=mix(c,haze(v),(1.-exp(-dist*.0032))*(1.-uOn*.8));
@@ -107,6 +109,22 @@ export const barsShader = {
   void main(){vec3 v=vWorld-cameraPosition;float dist=length(v);
     vec3 c=mix(uTone*uTone,vec3(1.),pow(vH,3.)*.35)*mix(.06,1.25,uOn)*(.35+.65*vH);
     gl_FragColor=vec4(mix(c,haze(v/dist),(1.-exp(-dist*.0058))*(1.-uOn*.7)),1.);}`,
+};
+
+/** The forecast as a wall of light: what came in on the left, the range of what may come on the right. */
+export const ridgeShader = {
+  vertexShader: worldVertex,
+  fragmentShader: /* glsl */ `varying vec3 vWorld;varying vec2 vUv;varying vec3 vN;${common}
+  uniform float uOn,uFill;uniform vec3 uTone;
+  void main(){
+    float shown=1.-smoothstep(uOn*1.12-.1,uOn*1.12,vUv.x);
+    // uFill 0 is a line, 1 the curtain under the past, 2 the open range of the future.
+    float a=1.,up=clamp(vUv.y,0.,1.);
+    if(uFill>.5)a=uFill<1.5?.17*pow(up,2.):.09+.16*pow(abs(up-.5)*2.,9.);
+    if(uFill>.5)a*=.85+.3*noise(vec2(vUv.x*30.-uTime*.2,uTime*.3));
+    vec3 c=uTone*(uFill<.5?.8:.75)*a*shown;
+    gl_FragColor=vec4(c,1.);
+  }`,
 };
 
 export const waterShader = {

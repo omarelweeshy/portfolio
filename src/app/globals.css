@@ -1,28 +1,21 @@
 /* ─── Tokens ─────────────────────────────────────────────────────────── */
+/* Every colour comes from the evening in the 3D scene: blue hour, rose, amber. No greens, no neon. */
 :root {
-  --bg: #0c0c0b;
-  --fg: #edebe4;
-  --muted: #8b887f;
-  --line: rgba(237, 235, 228, 0.14);
-  --accent: #ff5b2e;
-  --accent-text: #ff5b2e;
-  --paper: #e9e5db;
-  --ink: #0c0c0b;
+  --ink: #0e0b10;
+  --plum: #22141f;
+  --rose: #3c222e;
+  --fg: #f3e7da;
+  --muted: #ab99a0;
+  --line: rgba(243, 231, 218, 0.15);
+  --accent: #f6985d;
+  --sand: #f0d4b7;
+  --bg: var(--ink);
   --gutter: clamp(16px, 2.6vw, 40px);
   --ease: cubic-bezier(0.19, 1, 0.22, 1);
   --sans: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   --serif: var(--font-serif), Georgia, serif;
   --mono: var(--font-mono), ui-monospace, monospace;
   color-scheme: dark;
-}
-
-/* Light palette while the services section is in view. */
-:root[data-theme="light"] {
-  --bg: #e9e5db;
-  --fg: #0c0c0b;
-  --muted: #5f5c54;
-  --accent-text: #a8300d;
-  --line: rgba(12, 12, 11, 0.16);
 }
 
 *,
@@ -60,9 +53,6 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: clip;
-  transition:
-    background-color 0.8s var(--ease),
-    color 0.8s var(--ease);
 }
 
 a {
@@ -130,11 +120,13 @@ em {
 }
 
 .label {
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  font-size: 16px;
   color: var(--muted);
+}
+/* Headings rise out of a mask line by line. The mask needs room for the tails of g, p and y. */
+.line-mask {
+  padding: 0.08em 0.05em 0.2em 0;
+  margin: -0.08em -0.05em -0.2em 0;
 }
 .display {
   font-weight: 500;
@@ -163,14 +155,13 @@ kbd {
   text-align: center;
 }
 .section {
-  padding: clamp(96px, 14vw, 200px) var(--gutter);
+  padding: clamp(88px, 10.5vw, 160px) var(--gutter);
   position: relative;
 }
 .main {
   position: relative;
   z-index: 1;
   background: var(--bg);
-  transition: background-color 0.8s var(--ease);
 }
 
 /* Text roll on hover: label duplicates itself below and slides up. */
@@ -206,8 +197,8 @@ a:focus-visible .roll::after {
   position: fixed;
   inset: 0;
   z-index: 150;
-  background: var(--fg);
-  color: var(--ink);
+  background: linear-gradient(var(--ink) 40%, var(--plum));
+  color: var(--fg);
   clip-path: inset(0 0 0% 0);
 }
 .preloader-inner {
@@ -240,12 +231,13 @@ a:focus-visible .roll::after {
 }
 .preloader-bar {
   height: 1px;
-  background: rgba(12, 12, 11, 0.15);
+  background: var(--line);
 }
 .preloader-bar i {
   display: block;
   height: 100%;
-  background: var(--ink);
+  background: var(--accent);
+  box-shadow: 0 0 24px 2px var(--accent);
   transform: scaleX(0);
   transform-origin: left;
 }
@@ -337,6 +329,66 @@ a:focus-visible .roll::after {
   transform: scale(0);
 }
 
+/* ─── Sea ────────────────────────────────────────────────────────────── */
+/* What shows before the drawing starts, and all there is on computers without a graphics chip. */
+.sea {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(to top, rgba(14, 11, 16, 0.55), rgba(14, 11, 16, 0.35)) bottom / 100% var(--water) no-repeat,
+    radial-gradient(70% 60% at var(--sun) calc(100% - var(--water)), color-mix(in srgb, var(--glow) 46%, transparent), transparent 72%),
+    linear-gradient(to top, #1a1420, #2a1a26 var(--water), #181119 64%, var(--ink));
+}
+.sea canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+.sea canvas.is-on {
+  opacity: 1;
+}
+.shore {
+  position: relative;
+  /* Small text sits on the afterglow here, so it is a step lighter. */
+  --muted: #c4b3b6;
+}
+.shore > :not(.shore-layer) {
+  position: relative;
+}
+.shore-layer {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+.shore-sea {
+  position: sticky;
+  inset: auto;
+  top: 0;
+  display: block;
+  height: 100vh;
+  height: 100lvh;
+}
+/* The night starts where the last screen ends. */
+.shore-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 70vh;
+  background: linear-gradient(var(--ink) 6%, transparent);
+}
+
+.shore-layer::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  height: 60vh;
+  background: linear-gradient(transparent, var(--ink) 96%);
+}
+
 /* ─── Hero ───────────────────────────────────────────────────────────── */
 .hero {
   position: relative;
@@ -344,7 +396,7 @@ a:focus-visible .roll::after {
   min-height: 600px;
   overflow: hidden;
   background: var(--ink);
-  color: #edebe4;
+  color: var(--fg);
 }
 .hero-content {
   position: relative;
@@ -367,7 +419,7 @@ a:focus-visible .roll::after {
   font-family: var(--mono);
   font-size: 12px;
   text-transform: uppercase;
-  color: rgba(237, 235, 228, 0.7);
+  color: rgba(243, 231, 218, 0.7);
 }
 .hero-status {
   display: inline-flex;
@@ -443,7 +495,7 @@ a:focus-visible .roll::after {
   font-family: var(--mono);
   font-size: 12px;
   text-transform: uppercase;
-  color: rgba(237, 235, 228, 0.6);
+  color: rgba(243, 231, 218, 0.88);
   max-width: 32ch;
 }
 .hero-scroll {
@@ -459,7 +511,7 @@ a:focus-visible .roll::after {
   position: relative;
   width: 1px;
   height: 56px;
-  background: rgba(237, 235, 228, 0.2);
+  background: rgba(243, 231, 218, 0.2);
   overflow: hidden;
 }
 .hero-scroll i::after {
@@ -510,8 +562,11 @@ a:focus-visible .roll::after {
   line-height: 1.05;
 }
 .marquee-row.is-reverse {
-  color: transparent;
-  -webkit-text-stroke: 1px var(--fg);
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  color: #c99a92;
 }
 .marquee-track {
   display: flex;
@@ -524,7 +579,6 @@ a:focus-visible .roll::after {
 .marquee-track i {
   font-style: normal;
   color: var(--accent);
-  -webkit-text-stroke: 0;
   font-size: 0.5em;
   margin: 0 0.6em;
 }
@@ -551,7 +605,7 @@ a:focus-visible .roll::after {
 .service {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 3fr auto;
+  grid-template-columns: 1fr 3fr;
   column-gap: var(--gutter);
   align-items: center;
   padding: clamp(20px, 2.4vw, 36px) 0;
@@ -564,10 +618,17 @@ a:focus-visible .roll::after {
   position: absolute;
   inset: 0 calc(var(--gutter) * -1);
   z-index: -1;
-  background: var(--ink);
+  background: linear-gradient(90deg, #2c1a2a, #6d3536 55%, #c0693f);
   transform: scaleY(0);
   transform-origin: bottom;
   transition: transform 0.7s var(--ease);
+}
+.service-num,
+.service h3 {
+  grid-row: 1;
+}
+.service h3 {
+  grid-column: 2;
 }
 .service-num {
   font-family: var(--mono);
@@ -601,15 +662,16 @@ a:focus-visible .roll::after {
   font-family: var(--mono);
   font-size: 12px;
   text-transform: uppercase;
-  color: var(--accent-text);
+  color: var(--accent);
 }
 .service:hover .service-body span,
 .service:focus .service-body span {
-  color: var(--accent);
+  color: var(--sand);
 }
 .service-plus {
-  grid-column: 3;
+  grid-column: 2;
   grid-row: 1;
+  justify-self: end;
   position: relative;
   width: 24px;
   height: 24px;
@@ -626,11 +688,6 @@ a:focus-visible .roll::after {
 .service-plus::after {
   transform: rotate(90deg);
 }
-.service:hover,
-.service:focus-within,
-.service:focus {
-  color: #edebe4;
-}
 .service:hover::before,
 .service:focus::before {
   transform: scaleY(1);
@@ -646,11 +703,10 @@ a:focus-visible .roll::after {
 .service:hover .service-plus,
 .service:focus .service-plus {
   transform: rotate(45deg);
-  color: var(--accent);
 }
 .service:hover .service-num,
 .service:focus .service-num {
-  color: var(--accent);
+  color: var(--sand);
 }
 
 /* ─── About ──────────────────────────────────────────────────────────── */
@@ -773,15 +829,23 @@ a:focus-visible .roll::after {
   display: flex;
   flex-direction: column;
   padding: 96px var(--gutter) var(--gutter);
-  background: var(--accent);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--fg);
+}
+/* Hides the seam between the night above and this morning until the screen has arrived. */
+.contact-dawn {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 36%;
+  background: linear-gradient(var(--ink), rgba(14, 11, 16, 0.78) 30%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.contact > :not(.sea) {
+  position: relative;
 }
 .contact .label {
-  color: var(--ink);
-}
-.contact .hero-status i {
-  background: var(--ink);
-  animation: none;
+  color: var(--fg);
 }
 .contact-top {
   display: flex;
@@ -806,8 +870,9 @@ a:focus-visible .roll::after {
   width: clamp(130px, 13vw, 200px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--accent);
+  background: var(--accent);
+  color: var(--ink);
+  box-shadow: 0 0 70px rgba(246, 152, 93, 0.35);
   font-size: clamp(16px, 1.4vw, 20px);
   font-weight: 500;
   transition: transform 0.6s var(--ease);
@@ -838,7 +903,7 @@ a:focus-visible .roll::after {
   align-items: center;
   gap: 16px;
   padding-top: 20px;
-  border-top: 1px solid rgba(12, 12, 11, 0.25);
+  border-top: 1px solid var(--line);
   font-family: var(--mono);
   font-size: 12px;
   text-transform: uppercase;
@@ -883,6 +948,7 @@ a:focus-visible .roll::after {
   }
   .service h3 {
     grid-column: 1;
+    grid-row: 2;
   }
   .service-plus {
     grid-column: 2;
@@ -897,12 +963,7 @@ a:focus-visible .roll::after {
   }
   .service:hover .service-body span,
   .service:focus .service-body span {
-    color: var(--accent-text);
-  }
-  .service:hover,
-  .service:focus,
-  .service:focus-within {
-    color: inherit;
+    color: var(--accent);
   }
   .service:hover h3,
   .service:focus h3 {

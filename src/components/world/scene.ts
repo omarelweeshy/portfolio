@@ -6,9 +6,10 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import glyphs from "./letters.json";
-import { barsShader, common, finalShader, hillShader, mistShader, raysShader, screenShader, skyShader, waterShader } from "./shaders";
+import forecast from "@/lib/forecast.json";
+import { barsShader, common, finalShader, hillShader, mistShader, raysShader, ridgeShader, screenShader, skyShader, waterShader } from "./shaders";
 
-export type Screen = { slug: string; tone: string; image?: string; video?: string; skip?: [number, number]; bars?: boolean };
+export type Screen = { slug: string; tone: string; image?: string; video?: string; skip?: [number, number]; kind?: "bars" | "ridge" };
 export type World = {
   /** Where the camera is on its way: 0 at the name, 1 inside the O, 3 on open water, then 4, 6, 8... in front of each screen. */
   travel: (k: number) => void;
@@ -81,6 +82,50 @@ const fbm = (x: number, y: number) => {
   return v;
 };
 
+/** Sixty days of donations and the forecast for the next thirty, as thin walls standing in the water. */
+function ridge(material: (fill: number, tone: string) => THREE.Material) {
+  const { past, next } = forecast;
+  const last = past.length + next.length - 1;
+  const at = (i: number, v: number) => [(i / last - 0.5) * SCREEN.w, -SCREEN.h / 2 + 0.12 + (v / 1080) * SCREEN.h * 0.97, i / last] as const;
+  const wall = (low: (readonly [number, number, number])[], high: (readonly [number, number, number])[]) => {
+    const g = new THREE.BufferGeometry();
+    const p: number[] = [];
+    const uv: number[] = [];
+    const index: number[] = [];
+    low.forEach((b, i) => {
+      const t = high[i];
+      p.push(b[0], b[1], 0, t[0], t[1], 0);
+      uv.push(b[2], 0, t[2], 1);
+      if (i) index.push(i * 2 - 2, i * 2, i * 2 - 1, i * 2 - 1, i * 2, i * 2 + 1);
+    });
+    g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(p.map((_, i) => (i % 3 === 2 ? 1 : 0)), 3));
+    g.setIndex(index);
+    return g;
+  };
+  // The same days as a thread of light along the top.
+  const thread = (points: (readonly [number, number, number])[]) => {
+    const curve = new THREE.CurvePath<THREE.Vector3>();
+    points.slice(1).forEach((b, i) => curve.add(new THREE.LineCurve3(new THREE.Vector3(points[i][0], points[i][1], 0), new THREE.Vector3(b[0], b[1], 0))));
+    const g = new THREE.TubeGeometry(curve, points.length * 5, 0.04, 6);
+    const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) g.attributes.uv.setXY(i, pos.getX(i) / SCREEN.w + 0.5, 0);
+    return g;
+  };
+  const now = past.length - 1;
+  const real = past.map((v, i) => at(i, v));
+  const future = (k: number) => [at(now, past[now]), ...next.map((n, i) => at(now + 1 + i, n[k]))];
+  const blue = "#6f93f0";
+  const amber = "#f79a55";
+  return [
+    new THREE.Mesh(wall(past.map((_, i) => at(i, 0)), real), material(1, blue)),
+    new THREE.Mesh(thread(real), material(0, blue)),
+    new THREE.Mesh(wall(future(1), future(2)), material(2, amber)),
+    new THREE.Mesh(thread(future(0)), material(0, amber)),
+  ];
+}
+
 /** Lets the page draw and answer clicks between two pieces of work. */
 const breathe = () => new Promise<void>((r) => setTimeout(r));
 
@@ -97,7 +142,7 @@ export async function createWorld(canvas: HTMLCanvasElement, screens: Screen[], 
   const pulse = { value: 0 };
   /** Tall pictures stand further back. This keeps the mist in front of the name as thin as it is up close. */
   const clear = { value: 1 };
-  const accent = { value: new THREE.Color("#ff5b2e") };
+  const accent = { value: new THREE.Color("#f6804a") };
   const shared = { uTime: time, uSun: sun };
 
   // ── Sky
@@ -238,7 +283,21 @@ export async function createWorld(canvas: HTMLCanvasElement, screens: Screen[], 
     const map = { value: null as THREE.Texture | null };
     const tone = new THREE.Color(s.tone);
     let bars: THREE.InstancedMesh | undefined;
-    if (s.bars) {
+    if (s.kind === "ridge") {
+      group.add(
+        ...ridge(
+          (fill, c) =>
+            new THREE.ShaderMaterial({
+              ...ridgeShader,
+              uniforms: { ...shared, uOn: on, uFill: { value: fill }, uTone: { value: new THREE.Color(c) } },
+              transparent: true,
+              depthWrite: false,
+              side: THREE.DoubleSide,
+              blending: THREE.AdditiveBlending,
+            }),
+        ),
+      );
+    } else if (s.kind === "bars") {
       const n = 52;
       const g = new THREE.BoxGeometry(0.19, 1, 0.19);
       g.translate(0, 0.5, 0);

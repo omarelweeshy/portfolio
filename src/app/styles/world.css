@@ -31,28 +31,22 @@
   position: absolute;
   inset: auto 0 0;
   height: 34%;
-  background: linear-gradient(transparent, #0c0c0b);
-}
-/* Over the sunset, white text with the difference blend turns blue. */
-html:has(.world):not([data-theme="light"]) .header:not(.is-on-accent) {
-  mix-blend-mode: normal;
-  color: #edebe4;
+  background: linear-gradient(transparent, var(--ink));
 }
 .hero-foot p em {
-  color: #ffb597;
+  color: #ffc39b;
 }
 .hero-foot,
 .hero-meta {
-  text-shadow: 0 0 18px rgba(5, 7, 10, 0.75);
+  text-shadow: 0 0 18px rgba(11, 8, 13, 0.75);
 }
 
 /* Laptops and bigger, motion allowed, and a graphics chip that can draw it. */
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   html:not(.no-world) .world {
-    background: #05070a;
-    color: #edebe4;
-    --fg: #edebe4;
-    --line: rgba(237, 235, 228, 0.24);
+    background: #0b080d;
+    color: var(--fg);
+    --line: rgba(243, 231, 218, 0.24);
   }
   html:not(.no-world) .world-layer {
     display: block;
@@ -105,7 +99,7 @@ html:has(.world):not([data-theme="light"]) .header:not(.is-on-accent) {
   html:not(.no-world) .statement-text {
     max-width: 21ch;
     font-size: clamp(34px, 4.4vw, 84px);
-    text-shadow: 0 0 60px rgba(5, 7, 10, 0.6);
+    text-shadow: 0 0 60px rgba(11, 8, 13, 0.6);
   }
   html:not(.no-world) .statement-indent {
     display: none;
@@ -136,7 +130,7 @@ html:has(.world):not([data-theme="light"]) .header:not(.is-on-accent) {
     margin-top: 0;
   }
   html:not(.no-world) .work-intro p {
-    color: rgba(237, 235, 228, 0.86);
+    color: rgba(243, 231, 218, 0.86);
   }
 
   html:not(.no-world) .project {
@@ -181,7 +175,7 @@ html:has(.world):not([data-theme="light"]) .header:not(.is-on-accent) {
     bottom: auto;
     padding: 0;
     background: none;
-    color: rgba(237, 235, 228, 0.85);
+    color: rgba(243, 231, 218, 0.85);
   }
   html:not(.no-world) .project .art-tag {
     left: auto;
@@ -216,8 +210,8 @@ html:has(.world):not([data-theme="light"]) .header:not(.is-on-accent) {
   html:not(.no-world) .project-info p {
     max-width: 32ch;
     font-size: clamp(17px, 1.35vw, 24px);
-    color: #edebe4;
-    text-shadow: 0 0 24px rgba(5, 7, 10, 0.8);
+    color: var(--fg);
+    text-shadow: 0 0 24px rgba(11, 8, 13, 0.8);
   }
   html:not(.no-world) .project-links {
     flex-wrap: wrap;
@@ -244,7 +238,7 @@ html:has(.world):not([data-theme="light"]) .header:not(.is-on-accent) {
     z-index: 2;
   }
   html:not(.no-world) .work-count {
-    color: rgba(237, 235, 228, 0.75);
+    color: rgba(243, 231, 218, 0.75);
   }
   /* Night closes over the water where the ordinary page begins. */
   html:not(.no-world) .world::after {
@@ -252,7 +246,7 @@ html:has(.world):not([data-theme="light"]) .header:not(.is-on-accent) {
     position: absolute;
     inset: auto 0 0;
     height: 60vh;
-    background: linear-gradient(transparent, #0c0c0b);
+    background: linear-gradient(transparent, var(--ink));
     pointer-events: none;
   }
 }
