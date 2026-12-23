@@ -277,10 +277,11 @@ export const projects: Project[] = [
       ],
       real: [
         "It runs live in your browser, on phones too.",
+        "The form turns your plan into a WhatsApp message for your friends.",
         "People who prefer less motion get a still version.",
       ],
       limits: [
-        "Sirab is fictional, and the form sends nothing.",
+        "Sirab is fictional and takes no bookings.",
         "The code is private.",
         "Inspired by the Dune films. No film material is used.",
       ],
@@ -325,6 +326,7 @@ export const projects: Project[] = [
       ],
       real: [
         "The garage, the poster and the chase all work.",
+        "You can save builds, or send one to a shop on WhatsApp.",
         "Play with a keyboard, touch or a gamepad.",
       ],
       limits: [
@@ -354,6 +356,7 @@ export const projects: Project[] = [
     visual: "image",
     image: "/work/nasb-watch-1.jpg",
     repo: "https://github.com/omarelweeshy/nasb-watch",
+    featured: true,
     study: {
       problem: "A fake bank site often starts with a name that looks almost right.",
       approach: "Websites that use https need a certificate, and certificates are listed in public logs. This tool reads the newest names there and flags the ones that look like Egyptian brands. It never opens a site.",
@@ -468,6 +471,7 @@ export const projects: Project[] = [
       real: [
         "It runs live in your browser and adapts to slower devices.",
         "The booking steps open WhatsApp with your request filled in.",
+        "You can invite your team and add the visit to your calendar.",
       ],
       limits: [
         "SYNC is fictional. Prices and times are samples, and nothing is booked.",
@@ -504,20 +508,21 @@ export const projects: Project[] = [
       steps: [
         { title: "Track", body: "Start a timer or type the hours." },
         { title: "Watch", body: "See your week, your budgets and what is unbilled." },
-        { title: "Invoice", body: "Pick a client and dates. Billed hours are locked." },
+        { title: "Invoice", body: "Pick a client and dates, then add tax and payment terms." },
         { title: "Keep", body: "Export to CSV, print to PDF or save a backup." },
       ],
       numbers: [
         { value: "0", label: "accounts or trackers" },
         { value: "0", label: "outside packages" },
-        { value: "23", label: "automated tests" },
+        { value: "30", label: "automated tests" },
       ],
       real: [
         "It is a complete app. Clear the sample data and use it today.",
+        "It finds late invoices and writes the reminder for you.",
       ],
       limits: [
         "Data stays in one browser, so save a backup before you clear it.",
-        "It does not send invoices, take payments or work out tax.",
+        "It does not send invoices or take payments.",
         "The clients you see first are invented.",
       ],
       shots: [

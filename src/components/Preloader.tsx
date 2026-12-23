@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
-import { gsap, getLenis, introSeen, isIntroDone, markIntroDone, prefersReducedMotion } from "@/lib/motion";
+import { gsap, getLenis, introSeen, isIntroDone, isPhone, markIntroDone, prefersReducedMotion } from "@/lib/motion";
 
 const words = ["Automation", "Prediction", "Retrieval", "Judgment"];
 
@@ -19,7 +19,7 @@ export default function Preloader() {
         getLenis()?.start();
         setGone(true);
       };
-      if (prefersReducedMotion() || introSeen() || window.location.hash) {
+      if (prefersReducedMotion() || isPhone() || introSeen() || window.location.hash) {
         markIntroDone();
         done();
         return;

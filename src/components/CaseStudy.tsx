@@ -26,17 +26,19 @@ export default function CaseStudy({ project }: { project: Project }) {
   const previous = previousProject(project.slug);
   const { study } = project;
 
-  // Left and right arrows walk through the projects.
+  // Left and right arrows walk through the projects. The address is read at the key press: while a
+  // page slides in, the one leaving still hears the keys, and would count from the wrong project.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || document.querySelector(".menu:not([inert])")) return;
       if ((e.target as HTMLElement | null)?.closest("input, textarea, select, [contenteditable]")) return;
-      if (e.key === "ArrowRight") router.push(`/work/${next.slug}`, { transitionTypes: ["nav-forward"] });
-      if (e.key === "ArrowLeft") router.push(`/work/${previous.slug}`, { transitionTypes: ["nav-back"] });
+      const here = window.location.pathname.split("/").pop() ?? "";
+      if (e.key === "ArrowRight") router.push(`/work/${nextProject(here).slug}`, { transitionTypes: ["nav-forward"] });
+      if (e.key === "ArrowLeft") router.push(`/work/${previousProject(here).slug}`, { transitionTypes: ["nav-back"] });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [next.slug, previous.slug, router]);
+  }, [router]);
 
   useGSAP(
     (_, contextSafe) => {

@@ -9,6 +9,12 @@ import {
   sample,
   stopTimer,
   createInvoice,
+  invoiceEmail,
+  isOverdue,
+  subtotal,
+  taxCents,
+  taxPercent,
+  termDays,
   voidInvoice,
   csvCell,
   validateState,
@@ -254,8 +260,17 @@ function reportsPage() {
     }</section></div>`
   );
 }
+const invoiceStatus = (i) => (isOverdue(i) ? "overdue" : i.status);
+const statusBadge = (i) => `<span class="status-badge ${invoiceStatus(i)}">${invoiceStatus(i)}</span>`;
 function invoicesPage() {
-  const invoices = state.invoices.filter((i) => invoiceFilter === "all" || i.status === invoiceFilter);
+  const invoices = state.invoices.filter((i) => invoiceFilter === "all" || invoiceStatus(i) === invoiceFilter);
+  const open = state.invoices.filter((i) => i.status === "draft");
+  const late = open.filter((i) => isOverdue(i));
+  const paid = state.invoices.filter((i) => i.status === "paid");
+  // Each invoice keeps its own currency, so only the workspace currency is added up.
+  const sum = (list) =>
+    money(list.filter((i) => i.currency === state.settings.currency).reduce((n, i) => n + i.totalCents, 0));
+  const count = (list) => `${list.length} ${list.length === 1 ? "invoice" : "invoices"}`;
   return (
     hero(
       
@@ -263,12 +278,12 @@ function invoicesPage() {
       "Turn your unbilled hours into invoices.",
       `<button class="button primary" data-action="new-invoice">${icon("plus")}Create invoice</button>`,
     ) +
-    `<div class="notice">${icon("invoices")}You send the invoices and mark them as paid yourself.</div><section class="panel"><div class="section-top"><h2>Your invoices</h2><select id="invoice-filter" aria-label="Invoice status"><option value="all">All statuses</option>${["draft", "paid", "void"].map((v) => `<option ${invoiceFilter === v ? "selected" : ""} value="${v}">${v.charAt(0).toUpperCase() + v.slice(1)}</option>`).join("")}</select></div><div class="table-scroll"><table><thead><tr><th>Invoice</th><th>Client</th><th>Issued / due</th><th>Status</th><th>Amount</th><th></th></tr></thead><tbody>${invoices
+    `<div class="stats">${stat("NOT PAID YET", sum(open), count(open))}${stat("OVERDUE", sum(late), count(late))}${stat("PAID", sum(paid), count(paid), "accent-stat")}</div><div class="notice">${icon("invoices")}You send the invoices and mark them as paid yourself.</div><section class="panel"><div class="section-top"><h2>Your invoices</h2><select id="invoice-filter" aria-label="Invoice status"><option value="all">All statuses</option>${["draft", "overdue", "paid", "void"].map((v) => `<option ${invoiceFilter === v ? "selected" : ""} value="${v}">${v.charAt(0).toUpperCase() + v.slice(1)}</option>`).join("")}</select></div><div class="table-scroll"><table><thead><tr><th>Invoice</th><th>Client</th><th>Issued / due</th><th>Status</th><th>Amount</th><th></th></tr></thead><tbody>${invoices
       .slice()
       .reverse()
       .map(
         (i) =>
-          `<tr><td><strong>${esc(i.number)}</strong></td><td>${esc(i.client.name)}</td><td>${dateText(i.date)}<small class="cell-small">Due ${dateText(i.due)}</small></td><td><span class="status-badge ${i.status}">${i.status}</span></td><td><strong>${money(i.totalCents, i.currency)}</strong></td><td><button class="button tiny" data-invoice="${i.id}">Open ${icon("arrow")}</button></td></tr>`,
+          `<tr><td><strong>${esc(i.number)}</strong></td><td>${esc(i.client.name)}</td><td>${dateText(i.date)}<small class="cell-small">Due ${dateText(i.due)}</small></td><td>${statusBadge(i)}</td><td><strong>${money(i.totalCents, i.currency)}</strong></td><td><button class="button tiny" data-invoice="${i.id}">Open ${icon("arrow")}</button></td></tr>`,
       )
       .join(
         "",
@@ -278,7 +293,7 @@ function invoicesPage() {
 function settingsPage() {
   return (
     hero("Settings and backups", "Your details, your weekly goal and your data.") +
-    `<div class="settings-grid"><form class="panel settings-form" id="settings-form"><h2>Studio details</h2><p class="muted">Shown on new invoices.</p><label>Studio name<input name="name" value="${esc(state.settings.name)}" required maxlength="120"></label><label>Email<input type="email" name="email" maxlength="200" value="${esc(state.settings.email)}"></label><label>Address<textarea name="address" maxlength="2000">${esc(state.settings.address)}</textarea></label><div class="form-grid"><label>Currency<select name="currency" ${state.entries.length || state.invoices.length || state.timer ? "disabled" : ""}>${["USD", "EGP", "EUR", "GBP"].map((c) => `<option ${c === state.settings.currency ? "selected" : ""}>${c}</option>`).join("")}</select></label><label>Weekly goal (hours)<input name="goal" type="number" min="1" max="168" required value="${state.settings.goal}"></label></div><small class="muted">You can change the currency only in an empty workspace.</small><button class="button primary" type="submit">Save</button></form><div><section class="panel settings-form"><h2>Your data</h2><p>Everything is saved in this browser only. Download a backup from time to time.</p><button class="button" data-action="backup">${icon("download")}Download backup</button><label class="import-label">Restore a backup<input type="file" id="import-backup" accept="application/json,.json"></label><small class="muted">This replaces everything here now.</small></section><section class="panel settings-form danger-zone"><h2>Start over</h2><p>${state.demo ? "Remove the sample clients and entries." : "Remove all clients, projects, entries and invoices."}</p><button class="button danger" data-action="clear">Clear everything</button></section><p class="build-note">Hourmark, inspired by Harvest.<br>Not connected to Harvest.</p></div></div>`
+    `<div class="settings-grid"><form class="panel settings-form" id="settings-form"><h2>Studio details</h2><p class="muted">Shown on new invoices.</p><label>Studio name<input name="name" value="${esc(state.settings.name)}" required maxlength="120"></label><label>Email<input type="email" name="email" maxlength="200" value="${esc(state.settings.email)}"></label><label>Address<textarea name="address" maxlength="2000">${esc(state.settings.address)}</textarea></label><div class="form-grid"><label>Currency<select name="currency" ${state.entries.length || state.invoices.length || state.timer ? "disabled" : ""}>${["USD", "EGP", "EUR", "GBP"].map((c) => `<option ${c === state.settings.currency ? "selected" : ""}>${c}</option>`).join("")}</select></label><label>Weekly goal (hours)<input name="goal" type="number" min="1" max="168" required value="${state.settings.goal}"></label><label>Tax on invoices (%)<input name="taxPercent" type="number" min="0" max="100" step="0.01" required value="${taxPercent(state.settings)}"></label><label>Days to pay<input name="termDays" type="number" min="0" max="365" required value="${termDays(state.settings)}"></label></div><label>How clients pay you<textarea name="payment" maxlength="2000" placeholder="Bank account, InstaPay or wallet number">${esc(state.settings.payment ?? "")}</textarea></label><small class="muted">You can change the currency only in an empty workspace.</small><button class="button primary" type="submit">Save</button></form><div><section class="panel settings-form"><h2>Your data</h2><p>Everything is saved in this browser only. Download a backup from time to time.</p><button class="button" data-action="backup">${icon("download")}Download backup</button><label class="import-label">Restore a backup<input type="file" id="import-backup" accept="application/json,.json"></label><small class="muted">This replaces everything here now.</small></section><section class="panel settings-form danger-zone"><h2>Start over</h2><p>${state.demo ? "Remove the sample clients and entries." : "Remove all clients, projects, entries and invoices."}</p><button class="button danger" data-action="clear">Clear everything</button></section><p class="build-note">Hourmark, inspired by Harvest.<br>Not connected to Harvest.</p></div></div>`
   );
 }
 function empty(title, sub) {
@@ -372,6 +387,9 @@ function bind() {
             email: f.get("email").trim(),
             address: f.get("address").trim(),
             goal: Number(f.get("goal")),
+            taxPercent: Number(f.get("taxPercent")),
+            termDays: Number(f.get("termDays")),
+            payment: f.get("payment").trim(),
             currency: f.get("currency") || s.settings.currency,
           };
         })
@@ -619,13 +637,13 @@ function newInvoiceDialog() {
   };
 }
 function invoiceHtml(i) {
-  return `<article class="invoice-paper"><div class="invoice-head"><div><div class="invoice-logo">hourmark<span>.</span></div><h3>${esc(i.sender.name)}</h3><p>${esc(i.sender.address).replaceAll("\n", "<br>")}<br>${esc(i.sender.email)}</p></div><div><div class="eyebrow">INVOICE</div><h2>${esc(i.number)}</h2><span class="status-badge ${i.status}">${i.status}</span></div></div><div class="invoice-meta"><div><small>BILL TO</small><strong>${esc(i.client.name)}</strong><p>${esc(i.client.address).replaceAll("\n", "<br>")}<br>${esc(i.client.email)}</p></div><div><small>ISSUED</small><strong>${dateText(i.date, { year: "numeric", month: "long", day: "numeric" })}</strong><small>DUE DATE</small><strong>${dateText(i.due, { year: "numeric", month: "long", day: "numeric" })}</strong></div></div><table class="invoice-lines"><thead><tr><th>Description</th><th>Hours</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${i.lines.map((l) => `<tr><td>${esc(l.description)}<small class="cell-small">${dateText(l.date)}</small></td><td>${(l.seconds / 3600).toFixed(2)}</td><td>${money(l.rateCents, i.currency)}</td><td>${money(l.totalCents, i.currency)}</td></tr>`).join("")}</tbody></table><div class="invoice-total"><span>Total due <small>${i.currency}</small></span><strong>${money(i.totalCents, i.currency)}</strong></div><p class="invoice-thanks">Thank you for your business.</p><small class="muted">Tax is not included. Each line is rounded.</small></article>`;
+  return `<article class="invoice-paper"><div class="invoice-head"><div><div class="invoice-logo">hourmark<span>.</span></div><h3>${esc(i.sender.name)}</h3><p>${esc(i.sender.address).replaceAll("\n", "<br>")}<br>${esc(i.sender.email)}</p></div><div><div class="eyebrow">INVOICE</div><h2>${esc(i.number)}</h2>${statusBadge(i)}</div></div><div class="invoice-meta"><div><small>BILL TO</small><strong>${esc(i.client.name)}</strong><p>${esc(i.client.address).replaceAll("\n", "<br>")}<br>${esc(i.client.email)}</p></div><div><small>ISSUED</small><strong>${dateText(i.date, { year: "numeric", month: "long", day: "numeric" })}</strong><small>DUE DATE</small><strong>${dateText(i.due, { year: "numeric", month: "long", day: "numeric" })}</strong></div></div><table class="invoice-lines"><thead><tr><th>Description</th><th>Hours</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${i.lines.map((l) => `<tr><td>${esc(l.description)}<small class="cell-small">${dateText(l.date)}</small></td><td>${(l.seconds / 3600).toFixed(2)}</td><td>${money(l.rateCents, i.currency)}</td><td>${money(l.totalCents, i.currency)}</td></tr>`).join("")}</tbody></table>${taxPercent(i) ? `<dl class="invoice-sums"><dt>Subtotal</dt><dd>${money(subtotal(i), i.currency)}</dd><dt>Tax ${taxPercent(i)}%</dt><dd>${money(taxCents(i), i.currency)}</dd></dl>` : ""}<div class="invoice-total"><span>Total due <small>${i.currency}</small></span><strong>${money(i.totalCents, i.currency)}</strong></div>${i.sender.payment ? `<div class="invoice-pay"><small>HOW TO PAY</small><p>${esc(i.sender.payment).replaceAll("\n", "<br>")}</p></div>` : ""}<p class="invoice-thanks">Thank you for your business.</p><small class="muted">${taxPercent(i) ? "" : "Tax is not included. "}Each line is rounded.</small></article>`;
 }
 function invoiceDialog(id) {
   const i = state.invoices.find((i) => i.id === id);
   showDialog(
     `${esc(i.number)} · ${esc(i.client.name)}`,
-    `<div class="invoice-actions"><button class="button" id="print-invoice">${icon("download")}Print / Save PDF</button>${i.status === "draft" ? '<button class="button primary" id="pay-invoice">Mark as paid</button><button class="text-button danger-text" id="void-invoice">Void invoice</button>' : ""}</div>${invoiceHtml(i)}`,
+    `<div class="invoice-actions"><button class="button" id="print-invoice">${icon("download")}Print / Save PDF</button>${i.status === "draft" && i.client.email ? `<a class="button" id="email-invoice" href="${esc(invoiceEmail(i, money(i.totalCents, i.currency), dateText(i.due, { year: "numeric", month: "long", day: "numeric" })))}">${isOverdue(i) ? "Email a reminder" : "Email client"}</a>` : ""}${i.status === "draft" ? '<button class="button primary" id="pay-invoice">Mark as paid</button><button class="text-button danger-text" id="void-invoice">Void invoice</button>' : ""}</div>${invoiceHtml(i)}`,
     true,
   );
   $("#print-invoice").onclick = () => {

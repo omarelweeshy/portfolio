@@ -1103,6 +1103,11 @@ tr:last-child td {
   border-color: #dde9d3;
   color: #7d9c64;
 }
+.status-badge.overdue {
+  background: #fbeae4;
+  border-color: #f2d3c8;
+  color: #9c4526;
+}
 .status-badge.void {
   background: #f3f3f0;
   color: #a1a297;
@@ -1507,6 +1512,32 @@ dialog > p {
 .invoice-lines th:not(:first-child),
 .invoice-lines td:not(:first-child) {
   text-align: right;
+}
+.invoice-sums {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: end;
+  gap: 8px 35px;
+  margin: 26px 0 0;
+  font-size: 13px;
+}
+.invoice-sums dd {
+  margin: 0;
+  text-align: right;
+}
+.invoice-sums + .invoice-total {
+  margin-top: 16px;
+}
+.invoice-pay {
+  margin: 0 0 28px;
+  overflow-wrap: anywhere;
+}
+.invoice-pay p {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.invoice-actions a.button {
+  text-decoration: none;
 }
 .invoice-total {
   display: flex;

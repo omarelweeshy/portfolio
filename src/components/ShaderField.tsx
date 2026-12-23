@@ -78,6 +78,12 @@ function run(canvas: HTMLCanvasElement, gl: WebGLRenderingContext, prog: WebGLPr
   let visible = true;
   let slow = 0;
   let last = 0;
+  // Kept from the scroll event: asking the window on every frame would make the browser redo its layout.
+  let scrolled = window.scrollY / window.innerHeight;
+  const onScroll = () => {
+    scrolled = window.scrollY / window.innerHeight;
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
   let raf = 0;
   let intro = reduced ? 1 : 0;
   const start = performance.now();
@@ -91,18 +97,23 @@ function run(canvas: HTMLCanvasElement, gl: WebGLRenderingContext, prog: WebGLPr
     mouse.x += (mouse.tx - mouse.x) * 0.05;
     mouse.y += (mouse.ty - mouse.y) * 0.05;
     intro = Math.min(1, intro + 0.008);
-    // Weak graphics chip: give up sharpness before smoothness.
-    if (last && now - last > 30 && now - last < 200) slow += 1;
+    // Weak graphics chip: give up sharpness first, then stand still.
+    if (last) slow = Math.max(0, slow + (now - last > 36 ? 1 : -1));
     last = now;
-    if (slow > 45 && scale > 0.35) {
+    if (slow > 10) {
       slow = 0;
-      scale *= 0.75;
-      resize();
+      if (scale > 0.35) {
+        scale *= 0.6;
+        resize();
+      } else {
+        playing = false;
+        intro = 1;
+      }
     }
     gl.uniform1f(uTime, reduced ? 12 : t + 12);
     gl.uniform2f(uMouse, mouse.x, mouse.y);
     gl.uniform1f(uIntro, intro);
-    gl.uniform1f(uScroll, reduced ? 0 : window.scrollY / window.innerHeight);
+    gl.uniform1f(uScroll, reduced ? 0 : scrolled);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (playing && visible) raf = requestAnimationFrame(draw);
   };
@@ -130,6 +141,7 @@ function run(canvas: HTMLCanvasElement, gl: WebGLRenderingContext, prog: WebGLPr
     io.disconnect();
     offMotion();
     window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("scroll", onScroll);
     gl.getExtension("WEBGL_lose_context")?.loseContext();
   };
 }

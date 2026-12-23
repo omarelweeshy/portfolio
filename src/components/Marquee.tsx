@@ -37,12 +37,16 @@ export default function Marquee() {
         ),
       );
 
+      loops.forEach((loop) => loop.pause());
+
       // Scroll velocity speeds the rows up and flips their direction with the scroll.
       let direction = 1;
       ScrollTrigger.create({
         trigger: root.current,
         start: "top bottom",
         end: "bottom top",
+        // Off screen the rows stand still, so they cost nothing.
+        onToggle: (self) => loops.forEach((loop) => loop.paused(!self.isActive)),
         onUpdate: (self) => {
           const v = self.getVelocity();
           if (v !== 0) direction = v > 0 ? 1 : -1;

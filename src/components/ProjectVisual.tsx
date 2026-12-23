@@ -4,10 +4,23 @@ import { useEffect, useRef } from "react";
 import type { Project } from "@/lib/content";
 import { motionStore } from "@/lib/motion";
 
+/** Drawings move only while they are on screen. */
+function useLive() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current!;
+    const io = new IntersectionObserver(([entry]) => el.classList.toggle("is-live", entry.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return ref;
+}
+
 // Drawn in code for projects without a public screen to photograph. Always labelled "Illustration".
 function Vision() {
+  const ref = useLive();
   return (
-    <div className="art art-vision">
+    <div className="art art-vision" ref={ref}>
       <div className="art-grid">
         {Array.from({ length: 96 }, (_, i) => (
           <i key={i} />
@@ -25,8 +38,9 @@ function Vision() {
 
 // An invented conversation in the assistant's own style.
 function Receptionist() {
+  const ref = useLive();
   return (
-    <div className="art art-chat">
+    <div className="art art-chat" ref={ref}>
       <div className="art-wave" aria-hidden="true">
         {Array.from({ length: 48 }, (_, i) => (
           <i key={i} style={{ "--h": `${22 + Math.round(Math.abs(Math.sin(i * 0.9) * Math.cos(i * 0.31)) * 78)}%`, "--d": `${(i % 9) * -0.17}s` } as React.CSSProperties} />

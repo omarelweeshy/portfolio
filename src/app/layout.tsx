@@ -19,7 +19,8 @@ const serif = Instrument_Serif({
   variable: "--font-serif",
   display: "swap",
 });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
+// Small labels only, so it can wait until the page is up.
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap", preload: false });
 
 const title = "Omar Ashraf | AI & Automation Engineer";
 const description =

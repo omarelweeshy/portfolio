@@ -38,6 +38,9 @@
 .art-kicker {
   font-size: clamp(12px, 2cqw, 15px);
 }
+.art:not(.is-live) * {
+  animation-play-state: paused;
+}
 .art-vision {
   background: #14161a;
   color: #edebe4;

@@ -26,6 +26,30 @@ export function parseHours(value) {
   return n > 0 && n <= 999 ? Math.round(n * 3600) : null;
 }
 export const amount = (e) => (e.billable ? Math.round((e.seconds * e.rateCents) / 3600) : 0);
+/** Tax, payment terms and payment details came later, so older workspaces and backups do not have them. */
+export const taxPercent = (from) => from.taxPercent ?? 0;
+export const termDays = (settings) => settings.termDays ?? 14;
+export const subtotal = (invoice) => invoice.lines.reduce((sum, line) => sum + line.totalCents, 0);
+export const taxCents = (invoice) => Math.round((subtotal(invoice) * taxPercent(invoice)) / 100);
+export const isOverdue = (invoice, today = dayKey()) => invoice.status === "draft" && invoice.due < today;
+/** A ready email for one invoice. After the due date it becomes a reminder. */
+export function invoiceEmail(invoice, total, dueText, today = dayKey()) {
+  const late = isOverdue(invoice, today);
+  const lines = [
+    `Hi ${invoice.client.name},`,
+    "",
+    late
+      ? `A reminder that invoice ${invoice.number} for ${total} was due on ${dueText}.`
+      : `Here is invoice ${invoice.number} for ${total}. It is due on ${dueText}.`,
+    ...(invoice.sender.payment ? ["", "How to pay:", invoice.sender.payment] : []),
+    "",
+    late ? "If you already paid, please ignore this." : "Please let me know if you have any questions.",
+    "",
+    invoice.sender.name,
+  ];
+  const subject = `${late ? "Reminder: invoice" : "Invoice"} ${invoice.number} from ${invoice.sender.name}`;
+  return `mailto:${encodeURIComponent(invoice.client.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n").replaceAll("\n", "\r\n"))}`;
+}
 export function seed() {
   const today = dayKey();
   return {
@@ -197,7 +221,8 @@ export function sample() {
   const from = shiftDay(today, -16),
     to = shiftDay(today, -8);
   createInvoice(state, "c3", from, to, shiftDay(today, -7)).status = "paid";
-  createInvoice(state, "c1", from, to, shiftDay(today, -5));
+  // Due yesterday, so the sample shows what a late invoice looks like.
+  createInvoice(state, "c1", from, to, shiftDay(today, -7)).due = shiftDay(today, -1);
   return state;
 }
 export function stopTimer(state, now = Date.now()) {
@@ -253,7 +278,8 @@ export function createInvoice(state, clientId, from, to, now = dayKey()) {
     client: { ...client },
     sender: { ...state.settings },
     date: now,
-    due: shiftDay(now, 14),
+    due: shiftDay(now, termDays(state.settings)),
+    taxPercent: taxPercent(state.settings),
     currency: state.settings.currency,
     status: "draft",
     lines: entries.map((e) => ({
@@ -265,7 +291,7 @@ export function createInvoice(state, clientId, from, to, now = dayKey()) {
       totalCents: amount(e),
     })),
   };
-  invoice.totalCents = invoice.lines.reduce((s, l) => s + l.totalCents, 0);
+  invoice.totalCents = subtotal(invoice) + taxCents(invoice);
   entries.forEach((e) => (e.invoiceId = invoice.id));
   state.invoices.push(invoice);
   return invoice;
@@ -302,7 +328,11 @@ export function validateState(s) {
     !str(s.settings.email, 200) ||
     !str(s.settings.address) ||
     !["USD", "EGP", "EUR", "GBP"].includes(s.settings.currency) ||
-    !num(s.settings.goal, 168)
+    !num(s.settings.goal, 168) ||
+    !num(taxPercent(s.settings), 100) ||
+    !Number.isInteger(termDays(s.settings)) ||
+    !num(termDays(s.settings), 365) ||
+    !str(s.settings.payment ?? "")
   )
     fail();
   for (const key of ["clients", "projects", "entries", "invoices"]) {
@@ -358,6 +388,8 @@ export function validateState(s) {
       !str(i.sender.name, 120) ||
       !str(i.sender.email, 200) ||
       !str(i.sender.address) ||
+      !str(i.sender.payment ?? "") ||
+      !num(taxPercent(i), 100) ||
       !date(i.date) ||
       !date(i.due) ||
       !["USD", "EGP", "EUR", "GBP"].includes(i.currency) ||
@@ -394,7 +426,7 @@ export function validateState(s) {
         billed.add(e.id);
       }
     }
-    if (i.totalCents !== i.lines.reduce((n, l) => n + l.totalCents, 0)) fail();
+    if (i.totalCents !== subtotal(i) + taxCents(i)) fail();
   }
   for (const e of s.entries) if (e.invoiceId && !billed.has(e.id)) fail();
   if (s.timer !== null) {

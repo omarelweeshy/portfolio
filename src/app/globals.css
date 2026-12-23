@@ -252,6 +252,31 @@ a:focus-visible .roll::after {
 .intro-seen .preloader {
   display: none;
 }
+/* Phones: the first screen is there at once and slides into place, without waiting for a script. */
+@media (max-width: 767px) {
+  .preloader {
+    display: none;
+  }
+  .hero .js-hide {
+    visibility: visible;
+  }
+  .hero-name-line,
+  .hero-meta,
+  .hero-foot {
+    animation: settle 0.9s var(--ease) backwards;
+  }
+  .hero-name-line:last-child {
+    animation-delay: 0.07s;
+  }
+  .hero-foot {
+    animation-delay: 0.14s;
+  }
+}
+@keyframes settle {
+  from {
+    translate: 0 16px;
+  }
+}
 
 /* ─── Cursor ─────────────────────────────────────────────────────────── */
 .has-cursor,
@@ -373,15 +398,23 @@ a:focus-visible .roll::after {
   height: 8px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 0 rgba(255, 91, 46, 0.6);
+}
+.hero-status i::after {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--accent);
   animation: pulse 2s infinite;
 }
 @keyframes pulse {
-  70% {
-    box-shadow: 0 0 0 10px rgba(255, 91, 46, 0);
+  from {
+    opacity: 0.6;
   }
-  100% {
-    box-shadow: 0 0 0 0 rgba(255, 91, 46, 0);
+  70%,
+  to {
+    transform: scale(3.5);
+    opacity: 0;
   }
 }
 .hero-name {

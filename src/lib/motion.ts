@@ -11,6 +11,9 @@ export { gsap, ScrollTrigger, SplitText };
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Phones go straight to the page: no opening titles, and the first screen is readable before any script runs. */
+export const isPhone = () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+
 // Lenis instance shared across components (set by SmoothScroll).
 let lenis: Lenis | null = null;
 export const setLenis = (instance: Lenis | null) => {

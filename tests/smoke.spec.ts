@@ -52,6 +52,15 @@ test.describe("home page", () => {
   });
 });
 
+test("phones can read the first screen before any script runs", async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  await page.route("**/*.js", (route) => route.abort());
+  await page.goto("/");
+  await expect(page.getByText("with a human in control.")).toBeInViewport();
+  await expect(page.locator(".hero-name")).toBeVisible();
+  await expect(page.locator(".preloader")).toBeHidden();
+});
+
 test.describe("project pages", () => {
   for (const p of projects) {
     test(`${p.slug} says what it is, what is real and what is not`, async ({ page }) => {
@@ -87,6 +96,18 @@ test.describe("project pages", () => {
     await expect(page.getByRole("heading", { level: 1, name: projects[1].name })).toBeAttached();
     await page.keyboard.press("ArrowLeft");
     await expect(page).toHaveURL(new RegExp(`/work/${projects[0].slug}$`));
+  });
+
+  test("quick arrow presses count from the page in the address", async ({ page }) => {
+    await page.goto(`/work/${projects[0].slug}`);
+    await expect(page.locator("html")).not.toHaveClass(/is-loading/);
+    await page.waitForLoadState("networkidle");
+    // Press back the moment the address changes, while the new page is still sliding in.
+    for (const [key, at] of [["ArrowRight", 1], ["ArrowRight", 2], ["ArrowLeft", 1], ["ArrowLeft", 0]] as const) {
+      await page.keyboard.press(key);
+      await page.waitForFunction((path) => location.pathname === path, `/work/${projects[at].slug}`, { polling: 5 });
+    }
+    await expect(page.getByRole("heading", { level: 1, name: projects[0].name })).toBeAttached();
   });
 
   test("the next project opens at its top", async ({ page }) => {

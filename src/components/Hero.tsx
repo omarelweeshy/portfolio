@@ -1,7 +1,7 @@
 "use client";
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
-import { gsap, SplitText, motionStore, onIntroDone, prefersReducedMotion } from "@/lib/motion";
+import { gsap, SplitText, motionStore, onIntroDone, isPhone, prefersReducedMotion } from "@/lib/motion";
 import { profile } from "@/lib/content";
 import ShaderField from "./ShaderField";
 import TLink from "./TLink";
@@ -32,7 +32,8 @@ export default function Hero() {
         off = onIntroDone(() => tl.play());
         stopWeight = weigh(split.chars as HTMLElement[], root.current);
       });
-      document.fonts.ready.then(start);
+      // On phones CSS shows the first screen and moves it in, so nothing waits for this script.
+      if (!isPhone()) document.fonts.ready.then(start);
 
       // Scroll-out: name drifts apart and the field sinks.
       gsap
@@ -109,8 +110,12 @@ function weigh(chars: HTMLElement[], area: HTMLElement) {
     px = py = -1e4;
   };
   let frame = 0;
+  let still = true;
   const tick = () => {
+    // Nothing to do until the pointer comes by, and again once every letter is back at its own weight.
+    if (px === -1e4 && still) return;
     if (!motionStore.get() || window.scrollY > window.innerHeight) return;
+    still = px === -1e4 && now.every((w) => Math.abs(w - base) < 0.5);
     if (frame++ % 12 === 0) measure();
     const reach = window.innerWidth * 0.26;
     chars.forEach((c, i) => {
