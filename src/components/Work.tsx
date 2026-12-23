@@ -1,15 +1,16 @@
 "use client";
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
-import { gsap } from "@/lib/motion";
+import { gsap, WORLD_MEDIA, worldOk } from "@/lib/motion";
+import { homeOrder } from "@/lib/order";
 import { projects } from "@/lib/content";
 import Morph from "./Morph";
 import ProjectVisual from "./ProjectVisual";
 import Roll from "./Roll";
 import TLink from "./TLink";
 
-const featured = projects.filter((p) => p.featured);
-const rest = projects.filter((p) => !p.featured);
+const featured = homeOrder.map((slug) => projects.find((p) => p.slug === slug)!);
+const rest = projects.filter((p) => !homeOrder.includes(p.slug));
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export default function Work() {
@@ -20,7 +21,32 @@ export default function Work() {
       const mm = gsap.matchMedia();
       const q = gsap.utils.selector(root);
 
-      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      mm.add(WORLD_MEDIA, () => {
+        if (worldOk()) {
+          // Over the 3D scene each caption comes and goes with its screen.
+          const count = q(".work-count b")[0];
+          const cards = q(".project") as HTMLElement[];
+          cards.forEach((card, i) => {
+            const parts = card.querySelectorAll(".project-info > *, .project-status, .art-tag");
+            gsap
+              .timeline({ scrollTrigger: { trigger: card, start: "top 38%", end: "bottom 72%", scrub: 0.4 } })
+              // Opacity alone: hidden words would be lost to screen readers and the Tab key.
+              .fromTo(parts, { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: 0.24, stagger: 0.03, ease: "power2.out" })
+              .to(parts, { y: -50, opacity: 0, duration: 0.2, stagger: 0.02, ease: "power2.in" }, 0.86);
+            gsap.to({}, { scrollTrigger: { trigger: card, start: "top center", end: "bottom center", onToggle: (self) => self.isActive && (count.textContent = pad(i + 1)) } });
+          });
+          gsap.fromTo(
+            q(".work-progress"),
+            { autoAlpha: 0 },
+            { autoAlpha: 1, duration: 0.6, scrollTrigger: { trigger: cards[0], start: "top center", toggleActions: "play none none reverse" } },
+          );
+          gsap.to(q(".work-progress i"), {
+            scaleX: 1,
+            ease: "none",
+            scrollTrigger: { trigger: cards[0], start: "top center", endTrigger: cards[cards.length - 1], end: "bottom bottom", scrub: true },
+          });
+          return;
+        }
         const track = q(".work-track")[0] as HTMLElement;
         const count = q(".work-count b")[0];
         const cards = q(".project") as HTMLElement[];

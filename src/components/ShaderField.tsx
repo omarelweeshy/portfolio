@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { motionStore, prefersReducedMotion } from "@/lib/motion";
+import { motionStore, prefersReducedMotion, worldOk } from "@/lib/motion";
 
 // Topographic noise field: domain-warped fbm with contour lines that glow around the pointer in the page's accent.
 const vertex = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
@@ -159,7 +159,7 @@ export default function ShaderField({ className, accent = "#ff5b2e" }: { classNa
     // where the browser can, happens off the main thread.
     const boot = () => {
       if (gone) return;
-      const gl = canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
+      const gl = worldOk() && canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" });
       if (!gl) {
         canvas.classList.add("is-fallback");
         return;

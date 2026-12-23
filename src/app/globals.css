@@ -260,13 +260,9 @@ a:focus-visible .roll::after {
   .hero .js-hide {
     visibility: visible;
   }
-  .hero-name-line,
   .hero-meta,
   .hero-foot {
     animation: settle 0.9s var(--ease) backwards;
-  }
-  .hero-name-line:last-child {
-    animation-delay: 0.07s;
   }
   .hero-foot {
     animation-delay: 0.14s;
@@ -350,18 +346,6 @@ a:focus-visible .roll::after {
   background: var(--ink);
   color: #edebe4;
 }
-.hero-field {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.hero-field.is-fallback {
-  background:
-    radial-gradient(60% 60% at 70% 40%, rgba(255, 91, 46, 0.22), transparent 70%),
-    var(--ink);
-}
 .hero-content {
   position: relative;
   height: 100%;
@@ -425,6 +409,15 @@ a:focus-visible .roll::after {
   line-height: 0.8;
   letter-spacing: -0.075em;
   margin-left: -0.04em;
+  /* The picture behind already spells it. Shown only where that picture is the empty water (see below). */
+  position: absolute;
+  opacity: 0;
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .no-world .hero-name {
+    position: static;
+    opacity: 1;
+  }
 }
 .hero-name-line {
   display: block;
@@ -433,19 +426,6 @@ a:focus-visible .roll::after {
 }
 .hero-name-line:last-child {
   align-self: flex-end;
-}
-.hero-name em {
-  color: var(--accent);
-  font-size: 0.5em;
-  vertical-align: top;
-  letter-spacing: 0;
-  margin-left: 0.04em;
-}
-.hero-rule {
-  height: 1px;
-  background: rgba(237, 235, 228, 0.25);
-  margin: clamp(16px, 2vw, 28px) 0;
-  transform-origin: left;
 }
 .hero-foot {
   display: grid;
@@ -458,9 +438,6 @@ a:focus-visible .roll::after {
   line-height: 1.1;
   letter-spacing: -0.02em;
   max-width: 22ch;
-}
-.hero-foot p em {
-  color: var(--accent);
 }
 .hero-note {
   font-family: var(--mono);

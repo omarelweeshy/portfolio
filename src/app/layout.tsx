@@ -10,6 +10,7 @@ import "./globals.css";
 import "./styles/chrome.css";
 import "./styles/work.css";
 import "./styles/case.css";
+import "./styles/world.css";
 
 const sans = Inter_Tight({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const serif = Instrument_Serif({

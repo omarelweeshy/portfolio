@@ -14,6 +14,24 @@ export const prefersReducedMotion = () =>
 /** Phones go straight to the page: no opening titles, and the first screen is readable before any script runs. */
 export const isPhone = () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
 
+/** Where the 3D scene on the home page runs. The same words are in globals.css, so keep them alike. */
+export const WORLD_MEDIA = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
+let gpu: boolean | null = null;
+/** False on computers that would have to draw the 3D scene without a graphics chip: they get the picture instead. */
+export function worldOk() {
+  if (typeof window === "undefined") return false;
+  if (gpu === null) {
+    const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    // Some browsers say yes and then draw on the processor. The name gives them away.
+    const info = gl?.getExtension("WEBGL_debug_renderer_info");
+    const name = gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+    gpu = !!gl && !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    document.documentElement.classList.toggle("no-world", !gpu);
+  }
+  return gpu;
+}
+
 // Lenis instance shared across components (set by SmoothScroll).
 let lenis: Lenis | null = null;
 export const setLenis = (instance: Lenis | null) => {

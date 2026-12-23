@@ -1,0 +1,258 @@
+/* The 3D scene on the home page. The words scroll over it as ordinary content. */
+
+.world {
+  position: relative;
+}
+.world-layer {
+  display: none;
+}
+.hero-picture,
+.hero-picture img,
+.hero-picture video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero-picture img,
+.hero-picture video {
+  object-fit: cover;
+}
+.hero-picture video {
+  opacity: 0;
+  transition: opacity 1s;
+}
+.hero-picture video.is-playing {
+  opacity: 1;
+}
+/* The picture sinks into the page below it. */
+.hero-picture::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 34%;
+  background: linear-gradient(transparent, #0c0c0b);
+}
+/* Over the sunset, white text with the difference blend turns blue. */
+html:has(.world):not([data-theme="light"]) .header:not(.is-on-accent) {
+  mix-blend-mode: normal;
+  color: #edebe4;
+}
+.hero-foot p em {
+  color: #ffb597;
+}
+.hero-foot,
+.hero-meta {
+  text-shadow: 0 0 18px rgba(5, 7, 10, 0.75);
+}
+
+/* Laptops and bigger, motion allowed, and a graphics chip that can draw it. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  html:not(.no-world) .world {
+    background: #05070a;
+    color: #edebe4;
+    --fg: #edebe4;
+    --line: rgba(237, 235, 228, 0.24);
+  }
+  html:not(.no-world) .world-layer {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+  .world-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+  .world-stage canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.4s ease-out;
+  }
+  .world.is-ready .world-stage canvas {
+    opacity: 1;
+  }
+  html:not(.no-world) .hero {
+    background: none;
+  }
+  html:not(.no-world) .hero-picture {
+    transition: opacity 0.6s 1.4s;
+  }
+  html:not(.no-world) .world.is-ready .hero-picture {
+    opacity: 0;
+  }
+  /* The scene is drawn over the picture while it fades in. */
+  html:not(.no-world) .hero-picture {
+    z-index: -1;
+  }
+
+  /* Room to fly through the letters and out over the water. */
+  html:not(.no-world) .statement {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    align-content: center;
+    min-height: 100vh;
+    margin-top: 110vh;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  html:not(.no-world) .statement .label {
+    display: none;
+  }
+  html:not(.no-world) .statement-text {
+    max-width: 21ch;
+    font-size: clamp(34px, 4.4vw, 84px);
+    text-shadow: 0 0 60px rgba(5, 7, 10, 0.6);
+  }
+  html:not(.no-world) .statement-indent {
+    display: none;
+  }
+
+  html:not(.no-world) .work {
+    overflow: visible;
+  }
+  html:not(.no-world) .work-track {
+    display: block;
+    width: auto;
+    height: auto;
+    padding: 0;
+    will-change: auto;
+  }
+  html:not(.no-world) .work-intro {
+    width: auto;
+    min-height: 100vh;
+    justify-content: center;
+    align-items: flex-end;
+    padding: 0 var(--gutter);
+    text-align: right;
+  }
+  html:not(.no-world) .work-intro .text-link {
+    align-self: flex-end;
+  }
+  html:not(.no-world) .work-intro h2 {
+    margin-top: 0;
+  }
+  html:not(.no-world) .work-intro p {
+    color: rgba(237, 235, 228, 0.86);
+  }
+
+  html:not(.no-world) .project {
+    display: grid;
+    grid-template: 1fr / 1fr;
+    gap: 0;
+    width: auto;
+    height: 160vh;
+    /* Filled in by World.tsx once the camera knows where its screens are. */
+    --left: 36%;
+    --top: 17%;
+    --width: 62%;
+    --height: 68%;
+  }
+  html:not(.no-world) .project-frame {
+    grid-area: 1 / 1;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: visible;
+    background: none;
+    border-radius: 0;
+    pointer-events: none;
+  }
+  html:not(.no-world) .project-frame > a {
+    position: absolute;
+    left: var(--left);
+    top: var(--top);
+    width: var(--width);
+    height: var(--height);
+    pointer-events: auto;
+  }
+  /* The screen in the scene shows the picture. This one waits in case the scene never starts. */
+  html:not(.no-world) .world.is-ready .project-morph {
+    opacity: 0;
+  }
+  html:not(.no-world) .project-status,
+  html:not(.no-world) .project .art-tag {
+    left: var(--left);
+    top: calc(var(--top) - 34px);
+    right: auto;
+    bottom: auto;
+    padding: 0;
+    background: none;
+    color: rgba(237, 235, 228, 0.85);
+  }
+  html:not(.no-world) .project .art-tag {
+    left: auto;
+    right: calc(100% - var(--left) - var(--width));
+  }
+  html:not(.no-world) .project-info {
+    grid-area: 1 / 1;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 22px;
+    width: calc(var(--left) - var(--gutter) * 2.4);
+    margin-left: calc(var(--gutter) * 1.4);
+    pointer-events: none;
+    z-index: 1;
+  }
+  html:not(.no-world) .project[data-side="left"] .project-info {
+    width: calc(100% - var(--left) - var(--width) - var(--gutter) * 2.4);
+    margin-left: calc(var(--left) + var(--width) + var(--gutter));
+  }
+  html:not(.no-world) .project h3 {
+    margin: 0;
+    font-size: clamp(44px, 5vw, 104px);
+    line-height: 0.92;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  html:not(.no-world) .project-info p {
+    max-width: 32ch;
+    font-size: clamp(17px, 1.35vw, 24px);
+    color: #edebe4;
+    text-shadow: 0 0 24px rgba(5, 7, 10, 0.8);
+  }
+  html:not(.no-world) .project-links {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    pointer-events: auto;
+  }
+  html:not(.no-world) .work-outro {
+    width: auto;
+    min-height: 120vh;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 26vh;
+    text-align: center;
+  }
+  html:not(.no-world) .work-fan {
+    display: none;
+  }
+  html:not(.no-world) .work-progress {
+    position: sticky;
+    left: auto;
+    right: auto;
+    margin: 0 var(--gutter);
+    padding-bottom: 0;
+    z-index: 2;
+  }
+  html:not(.no-world) .work-count {
+    color: rgba(237, 235, 228, 0.75);
+  }
+  /* Night closes over the water where the ordinary page begins. */
+  html:not(.no-world) .world::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 60vh;
+    background: linear-gradient(transparent, #0c0c0b);
+    pointer-events: none;
+  }
+}

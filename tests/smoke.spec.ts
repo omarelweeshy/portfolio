@@ -35,6 +35,15 @@ test.describe("home page", () => {
     await expect(page.locator('.work-outro[href="/work"]')).toBeAttached();
   });
 
+  test("the 3D scene carries the real links", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    // Test machines without a graphics chip, phones and reduced motion get the pictures instead.
+    test.skip((await page.locator(".world.is-ready").count()) === 0, "no 3D here");
+    await page.locator(".project-clientflow .project-links a").first().click();
+    await expect(page).toHaveURL(/\/work\/clientflow$/);
+  });
+
   test("exposes contact details", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator(`a[href="mailto:${profile.email}"]`).first()).toBeAttached();

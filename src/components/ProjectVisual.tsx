@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import type { Project } from "@/lib/content";
-import { motionStore } from "@/lib/motion";
+import { WORLD_MEDIA, motionStore, worldOk } from "@/lib/motion";
 
 /** Drawings move only while they are on screen. */
 function useLive() {
@@ -65,10 +65,12 @@ export default function ProjectVisual({ project, sizes = "(min-width: 1024px) 70
   useEffect(() => {
     const el = video.current;
     if (!el) return;
+    // The 3D scene plays this clip on its own screen.
+    const inScene = () => !!el.closest(".world") && window.matchMedia(WORLD_MEDIA).matches && worldOk();
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     let near = false;
     const sync = () => {
-      if (near && motionStore.get() && !saveData) el.play().catch(() => {});
+      if (near && motionStore.get() && !saveData && !inScene()) el.play().catch(() => {});
       else el.pause();
     };
     const io = new IntersectionObserver(
